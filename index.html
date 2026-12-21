@@ -505,32 +505,69 @@
         </div>
         <button type="button" style="margin-top:14px" onclick="showSteamPage()">Открыть Steam</button>
       </div>
+      <style>
+#pubgUcCatalog{box-sizing:border-box;padding:0;overflow:hidden;text-align:left;background:#171820;color:#f8f2e7;border:1px solid #55462d;border-radius:20px;font-family:inherit}
+#pubgUcCatalog .pubg-hero{position:relative;padding:1.15rem;display:flex;align-items:center;gap:.85rem;background:linear-gradient(112deg,#302516,#202027 70%);border-bottom:1px solid #55462d}
+#pubgUcCatalog .pubg-emblem{display:grid;place-items:center;flex:0 0 3rem;height:3rem;color:#21170a;background:#f4c769;border-radius:12px;font-weight:900;letter-spacing:-.04em}
+#pubgUcCatalog .pubg-kicker{display:block;color:#f4c769;font-size:.69rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:.3rem}
+#pubgUcCatalog h3{margin:0;color:#fff4dc;font-size:1.32rem;line-height:1.15}
+#pubgUcCatalog .pubg-body{padding:1rem}
+#pubgUcCatalog fieldset{margin:0;padding:0;min-width:0;border:0}
+#pubgUcCatalog legend{padding:0;font-weight:750;color:#f8f2e7}
+#pubgUcCatalog .pubg-note{margin:.4rem 0 .85rem;color:#c4bec9;font-size:.84rem;line-height:1.5}
+#pubgUcCatalog .pubg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:.5rem}
+#pubgUcCatalog .pubg-pack{display:block;position:relative;cursor:pointer;min-width:0}
+#pubgUcCatalog .pubg-pack input{position:absolute;width:1px;height:1px;opacity:0}
+#pubgUcCatalog .pubg-pack span{display:flex;min-height:44px;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:.35rem;row-gap:.1rem;padding:.38rem .55rem;border-radius:10px;border:1px solid #49424d;background:#23232d;color:#f6f1e7;font-size:.83rem;box-sizing:border-box}
+#pubgUcCatalog .pubg-pack b{color:#f9d588;white-space:nowrap}
+#pubgUcCatalog .pubg-pack input:checked+span{background:#3a2f1e;border-color:#ffc967}
+#pubgUcCatalog .pubg-pack input:focus-visible+span{outline:2px solid #fff3cc;outline-offset:2px}
+#pubgUcCatalog .pubg-summary{margin-top:.85rem;padding:.7rem .75rem;border-radius:10px;background:#23232d}
+#pubgUcCatalog output{color:#f9d588;font-weight:700;font-size:.92rem}
+#pubgUcCatalog .pubg-summary p{margin:.25rem 0 0;color:#c4bec9;font-size:.8rem;line-height:1.4}
+      </style>
       <article class="gift-card" id="pubgUcCatalog">
-        <div style="display:flex;align-items:center;gap:14px">
-          <div aria-hidden="true" style="display:grid;place-items:center;flex:0 0 54px;height:54px;border-radius:15px;background:#382c1e;font-size:25px">🎮</div>
-          <div style="flex:1;min-width:0">
-            <h3 class="gift-name" style="justify-content:flex-start;min-height:0;font-size:17px;margin:0">PUBG Mobile</h3>
-            <p class="section-subtitle" style="margin:4px 0 0">Пополнение UC по Player ID</p>
+        <header class="pubg-hero">
+          <span class="pubg-emblem" aria-hidden="true">UC</span>
+          <div><span class="pubg-kicker">Пополнение по Player ID</span><h3>PUBG Mobile</h3></div>
+        </header>
+        <div class="pubg-body">
+          <fieldset>
+            <legend>Выбери пакет UC</legend>
+            <p class="pubg-note">11 пакетов по возрастанию. Цены указаны в рублях.</p>
+            <div class="pubg-grid">
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="60" data-pubg-uc="60" data-price-rub="82" data-label="60 UC — 82 ₽"><span>60 UC <b>82 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="120" data-pubg-uc="120" data-price-rub="165" data-label="120 UC — 165 ₽"><span>120 UC <b>165 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="180" data-pubg-uc="180" data-price-rub="250" data-label="180 UC — 250 ₽"><span>180 UC <b>250 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="325" data-pubg-uc="325" data-price-rub="430" data-label="325 UC — 430 ₽"><span>325 UC <b>430 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="385" data-pubg-uc="385" data-price-rub="515" data-label="385 UC — 515 ₽"><span>385 UC <b>515 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="660" data-pubg-uc="660" data-price-rub="855" data-label="660 UC — 855 ₽"><span>660 UC <b>855 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="720" data-pubg-uc="720" data-price-rub="940" data-label="720 UC — 940 ₽"><span>720 UC <b>940 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="1800" data-pubg-uc="1800" data-price-rub="2130" data-label="1 800 UC — 2 130 ₽"><span>1 800 UC <b>2 130 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="1920" data-pubg-uc="1920" data-price-rub="2300" data-label="1 920 UC — 2 300 ₽"><span>1 920 UC <b>2 300 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="3850" data-pubg-uc="3850" data-price-rub="4200" data-label="3 850 UC — 4 200 ₽"><span>3 850 UC <b>4 200 ₽</b></span></label>
+              <label class="pubg-pack"><input type="radio" name="pubg-uc-package" value="8100" data-pubg-uc="8100" data-price-rub="8300" data-label="8 100 UC — 8 300 ₽"><span>8 100 UC <b>8 300 ₽</b></span></label>
+            </div>
+          </fieldset>
+          <div class="pubg-summary">
+            <output id="pubgUcSelected" aria-live="polite">Пакет не выбран</output>
+            <p>Выбор пакета не создаёт заказ. Оплата пока недоступна.</p>
           </div>
         </div>
-        <details style="margin-top:14px">
-          <summary style="cursor:pointer;font-weight:700;color:#f4cc67">Пакеты UC и цены</summary>
-          <ul aria-label="Пакеты PUBG Mobile UC" style="list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;margin:12px 0">
-            <li data-uc="60" data-price-rub="82" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>60 UC</span><strong>82 ₽</strong></li>
-            <li data-uc="120" data-price-rub="165" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>120 UC</span><strong>165 ₽</strong></li>
-            <li data-uc="180" data-price-rub="250" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>180 UC</span><strong>250 ₽</strong></li>
-            <li data-uc="325" data-price-rub="430" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>325 UC</span><strong>430 ₽</strong></li>
-            <li data-uc="385" data-price-rub="515" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>385 UC</span><strong>515 ₽</strong></li>
-            <li data-uc="660" data-price-rub="855" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>660 UC</span><strong>855 ₽</strong></li>
-            <li data-uc="720" data-price-rub="940" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>720 UC</span><strong>940 ₽</strong></li>
-            <li data-uc="1800" data-price-rub="2130" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>1 800 UC</span><strong>2 130 ₽</strong></li>
-            <li data-uc="1920" data-price-rub="2300" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>1 920 UC</span><strong>2 300 ₽</strong></li>
-            <li data-uc="3850" data-price-rub="4200" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>3 850 UC</span><strong>4 200 ₽</strong></li>
-            <li data-uc="8100" data-price-rub="8300" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #55462d;border-radius:10px;background:#151322"><span>8 100 UC</span><strong>8 300 ₽</strong></li>
-          </ul>
-          <p class="section-subtitle" style="margin:0">Оформление заказа пока не подключено.</p>
-        </details>
       </article>
+      <script>
+(() => {
+  const panel = document.getElementById('pubgUcCatalog');
+  const output = document.getElementById('pubgUcSelected');
+  if (!panel || !output) return;
+  panel.addEventListener('change', (event) => {
+    const option = event.target;
+    if (option.name === 'pubg-uc-package' && option.checked && option.dataset.label) {
+      output.textContent = option.dataset.label;
+    }
+  });
+})();
+      </script>
     </div>
   </section>
   <section class="profile" id="proxyPanel">
