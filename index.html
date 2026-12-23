@@ -158,23 +158,6 @@
     }
     .nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .proxy-card { border:1px solid #6f5526; border-radius:18px; padding:17px; background:radial-gradient(ellipse at top right,#3b2b1645,transparent 60%),linear-gradient(145deg,#1b1929,#10101b); }
-    .vpn-card { position:relative; display:flex; flex-direction:column; min-width:0; min-height:100%; box-sizing:border-box; padding:22px 20px 18px; border:1px solid #dfe3e8; border-radius:16px; background:#fff; color:#101827; box-shadow:0 2px 8px rgba(15,23,42,.04); }
-    .vpn-card h3 { margin:0 0 12px; color:#111827; font-size:17px; line-height:1.35; font-weight:750; }
-    .vpn-card .section-subtitle { color:#58677d; line-height:1.5; margin:0 0 12px; }
-    .vpn-card .vpn-price { margin:5px 0 5px; color:#111827; font-size:29px; line-height:1.2; font-weight:800; letter-spacing:-.5px; }
-    .vpn-card .vpn-price small { color:#65758b; font-size:13px; font-weight:500; letter-spacing:0; }
-    .vpn-card .vpn-monthly { color:#718096; font-size:12px; margin:0 0 13px; }
-    .vpn-card .proxy-meta { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:8px 0; border:0; font-size:13px; }
-    .vpn-card .proxy-meta span { color:#344256; }
-    .vpn-card .vpn-features { display:grid; gap:8px; margin:7px 0 16px; color:#172235; font-size:13px; line-height:1.45; }
-    .vpn-card .vpn-feature:before { content:"✓"; color:#079b8c; font-weight:800; margin-right:9px; }
-    .vpn-card .vpn-card-spacer { flex:1; min-height:14px; }
-    .vpn-card button { width:100%; min-height:48px; margin-top:14px !important; border:1px solid #059669; border-radius:10px; background:linear-gradient(105deg,#059669,#10b981); color:#fff; font-size:14px; font-weight:700; box-shadow:0 5px 14px rgba(5,150,105,.18); }
-    .vpn-card button:active { transform:translateY(1px); }
-    #vpnStandardCatalog { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px !important; align-items:stretch; }
-    @media (max-width:1100px) { #vpnStandardCatalog { grid-template-columns:repeat(3,minmax(0,1fr)); } }
-    @media (max-width:800px) { #vpnStandardCatalog { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px !important; } .vpn-card { padding:18px 15px; } }
-    @media (max-width:520px) { #vpnStandardCatalog { grid-template-columns:1fr; } }
     .proxy-card button:disabled { opacity:.65; cursor:not-allowed; filter:none; transform:none; box-shadow:none; }
     @media (min-width:700px) { .nav { grid-template-columns:repeat(7,minmax(0,1fr)); } }
     @media (prefers-reduced-motion: reduce) {
@@ -485,7 +468,6 @@
     <button onclick="showTab('shop')">🏠 Магазин</button>
     <button onclick="showTab('services')">🎮 Все игры и сервисы</button>
     <button onclick="showTab('proxy')">🌐 Proxy</button>
-    <button onclick="showTab('vpn')">🛡 VPN</button>
     <button onclick="showTab('cart')">🛒 Корзина <span id="cartCount">0</span></button>
     <button onclick="showTab('profile')">👤 Кабинет</button>
     <button id="analyticsNavButton" onclick="showTab('analytics')" style="display:none">📊 Статистика</button>
@@ -612,33 +594,6 @@
     <div id="proxyMyOrders" style="margin-top:14px"></div>
     <button type="button" class="secondary" onclick="showTab('shop')">← Назад в магазин</button>
   </section>
-  <section class="profile" id="vpnPanel">
-    <h2>🛡 VPN-подписки</h2>
-    <p class="section-subtitle">Выбери тариф. В стандартных подписках доступны все перечисленные серверы; бюджетный тариф ограничен одним сервером.</p>
-    <div id="vpnPaymentChooser" style="margin-top:16px;padding:15px;border:1px solid #6f5526;border-radius:15px;background:#171522">
-      <div style="font-weight:700;margin-bottom:10px">Способ оплаты</div>
-      <div class="payment-methods" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
-        <button type="button" id="vpnTbankMethodButton" class="payment-method active" onclick="selectVpnPaymentMethod('tbank')">💳 Карта Т-Банка</button>
-        <button type="button" id="vpnSberMethodButton" class="payment-method" onclick="selectVpnPaymentMethod('sber')">💚 Карта Сбера</button>
-      </div>
-      <div class="section-subtitle" style="margin-top:9px">После выбора тарифа появятся реквизиты для перевода. Оплата проверяется вручную.</div>
-    </div>
-    <div class="products" style="grid-template-columns:1fr">
-      <div id="vpnStandardCatalog" style="display:grid;gap:14px"></div>
-    </div>
-    <div id="vpnOrderStatus" class="section-subtitle" style="margin-top:10px"></div>
-    <section id="vpnCheckoutScreen" style="display:none;margin-top:16px;padding:15px;border:1px solid #6f5526;border-radius:15px;background:#171522;text-align:center">
-      <h2 id="vpnCheckoutTitle" style="margin:4px 0 14px;color:#f5d779">🏦 Оплата VPN-заказа</h2>
-      <div class="orderline" id="vpnCheckoutOrder"></div>
-      <div class="orderline" id="vpnCheckoutAmount"></div>
-      <div id="vpnCheckoutPayment" style="margin-top:12px"></div>
-      <p style="font-size:12px;color:#aaa;line-height:1.5;text-align:left;margin-top:12px">Переведи точную сумму заказа на указанные реквизиты. После перевода нажми «Я оплатил» — оплата будет проверена вручную.</p>
-      <button id="vpnPaidButton" type="button" style="margin-top:10px" onclick="reportVpnPayment()">✅ Я оплатил</button>
-      <button type="button" class="secondary" style="margin-top:8px" onclick="backToVpnCatalog()">Вернуться в каталог</button>
-    </section>
-    <div id="vpnMyOrders" style="margin-top:18px"></div>
-    <button type="button" class="secondary" onclick="showTab('shop')">← Назад в магазин</button>
-  </section>
   <section class="profile" id="steamPanel">
     <h2>🎮 Пополнение Steam</h2>
     <p class="section-subtitle">Укажи логин аккаунта Steam (не имя профиля и не пароль), сумму пополнения и способ оплаты. Минимум 100 ₽. Наценка магазина — 5%.</p>
@@ -663,6 +618,7 @@
   <section class="profile" id="profilePanel">
     <h2>👤 Личный кабинет</h2><div id="profileInfo">Загрузка профиля Telegram…</div>
     <h3>📦 Мои заказы</h3><div id="profileOrders">Открываю историю заказов…</div>
+    <div id="vpnMyOrders" style="display:none;margin-top:18px"></div>
   </section>
   <section class="profile" id="analyticsPanel">
     <h2>✨ KUZYA ANALYTICS</h2>
@@ -1188,14 +1144,12 @@
       document.getElementById("shopPanel").style.display=tab==="shop"?"block":"none";
       document.getElementById("servicesPanel").style.display=tab==="services"?"block":"none";
       document.getElementById("proxyPanel").style.display=tab==="proxy"?"block":"none";
-      document.getElementById("vpnPanel").style.display=tab==="vpn"?"block":"none";
       document.getElementById("steamPanel").style.display=tab==="steam"?"block":"none";
       document.getElementById("cartPanel").style.display=tab==="cart"?"block":"none";
       document.getElementById("profilePanel").style.display=tab==="profile"?"block":"none";
       document.getElementById("adminPanel").style.display=tab==="admin"?"block":"none";
       document.getElementById("analyticsPanel").style.display=tab==="analytics"?"block":"none";
-      if(tab==="profile") renderProfile();
-      if(tab==="vpn") loadMyVpnOrders();
+      if(tab==="profile"){renderProfile();loadMyVpnOrders();}
       if(tab==="cart") renderCart();
       if(tab==="admin"){loadAdminDashboard();loadStarsAdminOrders();loadPremiumAdminOrders();loadSteamAdminOrders();loadProxyAdminOrders();loadVpnAdminOrders();}
       if(tab==="analytics") loadAnalytics();
@@ -2125,7 +2079,6 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Не удалось загрузить способы оплаты");
         paymentMethodsConfig = {...paymentMethodsConfig, ...data};
-        if(typeof refreshVpnPaymentMethods==="function")refreshVpnPaymentMethods();
         document.getElementById("bankCardNumber").textContent = formatCardNumber(paymentMethodsConfig.tbank_card);
         document.getElementById("sberCardNumber").textContent = formatCardNumber(paymentMethodsConfig.sber_card);
         document.getElementById("sbpMethodButton").style.display = paymentMethodsConfig.sbp_enabled ? "" : "none";
@@ -2340,89 +2293,40 @@
     startAnalyticsHeartbeat();
     document.addEventListener("visibilitychange", () => { if (!document.hidden) sendAnalyticsHeartbeat(); });
 
-    let vpnCurrentOrderId = null;
-    let vpnCheckoutCardNumber = "";
-    let vpnCheckoutBank = "";
-    async function copyVpnCheckoutCard(){
-      await copyCardNumber(vpnCheckoutCardNumber,formatCardNumber(vpnCheckoutCardNumber),vpnCheckoutBank);
-    }
-    let vpnSelectedPaymentMethod = "tbank";
-    function selectVpnPaymentMethod(method){
-      vpnSelectedPaymentMethod=method;
-      [["tbank","vpnTbankMethodButton"],["sber","vpnSberMethodButton"]].forEach(([key,id])=>{
-        const button=document.getElementById(id);if(button)button.classList.toggle("active",key===method);
-      });
-    }
-    function refreshVpnPaymentMethods(){
-      const options=[["tbank","vpnTbankMethodButton","tbank_enabled"],["sber","vpnSberMethodButton","sber_enabled"]];
-      options.forEach(([method,id,flag])=>{const button=document.getElementById(id);if(button)button.style.display=paymentMethodsConfig[flag]?"":"none";});
-      if(!paymentMethodsConfig[vpnSelectedPaymentMethod+"_enabled"]){
-        const next=options.find(([method,id,flag])=>paymentMethodsConfig[flag]);
-        if(next)selectVpnPaymentMethod(next[0]);
+    // VPN sales in the Mini App are discontinued. Existing orders remain in the personal cabinet.
+    async function reportExistingVpnPayment(orderId, button){
+      if(!tg?.initData || !Number.isSafeInteger(orderId) || orderId<=0 || button.disabled)return;
+      if(!confirm("Подтверди, что уже оплатил ранее оформленный VPN-заказ №"+orderId+"."))return;
+      button.disabled=true;
+      try{
+        const response=await fetch(API_BASE+"/api/vpn/payment-reported",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,order_id:orderId})});
+        const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось отправить уведомление");
+        if(tg?.showAlert)tg.showAlert("Заявка об оплате отправлена.");else alert("Заявка об оплате отправлена.");
+        await loadMyVpnOrders();
+      }catch(e){
+        if(tg?.showAlert)tg.showAlert(e.message||"Ошибка отправки.");else alert(e.message||"Ошибка отправки.");
+        button.disabled=false;
       }
     }
-    function backToVpnCatalog(){
-      document.getElementById("vpnCheckoutScreen").style.display="none";
-      document.getElementById("vpnStandardCatalog").style.display="grid";
-      document.getElementById("vpnPaymentChooser").style.display="";
-      document.getElementById("vpnOrderStatus").textContent="";
-      document.getElementById("vpnMyOrders").style.display="";
-    }
-    loadVpnCatalog();
-    async function createVpnOrder(months, planCode="standard"){
-      const status=document.getElementById("vpnOrderStatus");
-      const checkout=document.getElementById("vpnCheckoutScreen");
-      const paid=document.getElementById("vpnPaidButton");
-      if(!tg?.initData){status.textContent="Открой Mini App внутри Telegram, чтобы оформить VPN.";return;}
-      status.textContent="Создаю VPN-заказ…";
-      try{
-        const method=vpnSelectedPaymentMethod;
-        const response=await fetch(API_BASE+"/api/vpn/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,months:months,plan_code:planCode,payment_method:method})});
-        const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось создать VPN-заказ");
-        vpnCurrentOrderId=data.order_id;
-        const p=data.payment||{};
-        document.getElementById("vpnCheckoutOrder").textContent="Заказ: KZ-VPN-"+data.order_id;
-        document.getElementById("vpnCheckoutAmount").textContent="К оплате: "+Number(data.price_rub).toLocaleString("ru-RU")+" ₽";
-        let html="";
-        const isSber=p.bank==="sber",bank=isSber?"Сбера":"Т-Банка",card=String(p.card_number||"");
-        vpnCheckoutCardNumber=card;vpnCheckoutBank=bank;
-        document.getElementById("vpnCheckoutTitle").textContent="💳 Перевод на карту "+bank;
-        html='<div class="card-number-box"><span>Номер карты '+bank+'</span><strong>'+escapeHtml(formatCardNumber(card))+'</strong></div><button type="button" style="margin-top:10px;background:linear-gradient(100deg,#8b6323,#e3bb51);color:#17120a" onclick="copyVpnCheckoutCard()">📋 Скопировать номер карты</button>';
-        document.getElementById("vpnCheckoutPayment").innerHTML=html;
-        document.getElementById("vpnStandardCatalog").style.display="none";
-        document.getElementById("vpnPaymentChooser").style.display="none";
-        document.getElementById("vpnMyOrders").style.display="none";
-        status.textContent="";
-        checkout.style.display="block";
-        paid.style.display="";paid.disabled=false;
-        await loadMyVpnOrders();
-      }catch(e){status.textContent=e.message||"Ошибка создания VPN-заказа.";}
-    }
-    async function reportVpnPayment(){
-      const status=document.getElementById("vpnOrderStatus"),button=document.getElementById("vpnPaidButton");
-      if(!vpnCurrentOrderId||!tg?.initData)return;
-      button.disabled=true;button.textContent="Отправляю…";
-      try{
-        const response=await fetch(API_BASE+"/api/vpn/payment-reported",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,order_id:vpnCurrentOrderId})});
-        const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось отправить уведомление");
-        button.textContent="✅ Оплата заявлена";button.disabled=true;
-        status.textContent="Заявка об оплате отправлена. После проверки администратором VPN появится здесь и придёт в Telegram.";
-        await loadMyVpnOrders();
-      }catch(e){status.textContent=e.message||"Ошибка отправки.";button.disabled=false;button.textContent="✅ Я оплатил";}
-    }
     async function loadMyVpnOrders(){
-      const box=document.getElementById("vpnMyOrders");if(!box||!tg?.initData)return;
+      const box=document.getElementById("vpnMyOrders");if(!box)return;
+      if(!tg?.initData){box.style.display="none";box.textContent="";return;}
       try{
         const response=await fetch(API_BASE+"/api/vpn/my-orders?initData="+encodeURIComponent(tg.initData),{cache:"no-store"});
         const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось загрузить VPN-заказы");
         const orders=data.orders||[];
-        box.innerHTML='<h3 style="color:#f5d779">Мои VPN-подписки</h3>'+(orders.length?orders.map(o=>{
+        if(!orders.length){box.textContent="";box.style.display="none";return;}
+        box.style.display="block";
+        box.innerHTML='<h3 style="color:#f5d779">🛡 Ранее оформленные VPN-подписки</h3>'+orders.map(o=>{
           const link=o.subscription_url?'<div class="orderline">🔗 <a href="'+escapeHtml(o.subscription_url)+'" target="_blank" rel="noopener" style="color:#f4cc67">Получить ссылку подключения</a></div>':'';
-          const canCancel=["Ожидает оплаты","Оплата заявлена"].includes(o.status);
+          const id=Number(o.order_id);
+          const canReport=Number.isSafeInteger(id)&&id>0&&o.status==="Ожидает оплаты";
+          const report=canReport?'<button type="button" class="secondary" style="margin-top:9px" onclick="reportExistingVpnPayment('+id+',this)">✅ Я уже оплатил</button>':'';
+          const canCancel=Number.isSafeInteger(id)&&id>0&&["Ожидает оплаты","Оплата заявлена"].includes(o.status);
           const cancel=canCancel?'<button type="button" class="secondary" style="margin-top:9px" onclick="cancelMyVpnOrder('+o.order_id+')">❌ Отменить заказ</button>':'';
-          return '<div class="orderline" style="padding:12px;border:1px solid #6e5426;border-radius:12px"><b>Заказ №'+o.order_id+'</b><br>'+escapeHtml(o.title)+' · '+o.price_rub+' ₽<br>Статус: '+escapeHtml(o.status)+'<br>Действует до: '+escapeHtml(o.expires_at||"пока не выдано")+link+cancel+'</div>';
-        }).join(""):'<div class="section-subtitle">VPN-заказов пока нет.</div>');
-      }catch(e){box.textContent=e.message||"Не удалось загрузить подписки.";}
+          return '<div class="orderline" style="padding:12px;border:1px solid #6e5426;border-radius:12px"><b>Заказ №'+o.order_id+'</b><br>'+escapeHtml(o.title)+' · '+o.price_rub+' ₽<br>Статус: '+escapeHtml(o.status)+'<br>Действует до: '+escapeHtml(o.expires_at||"пока не выдано")+link+report+cancel+'</div>';
+        }).join("");
+      }catch(e){box.style.display="block";box.textContent=e.message||"Не удалось загрузить прежние VPN-подписки.";}
     }
     async function cancelMyVpnOrder(orderId){
       if(!confirm("Отменить VPN-заказ №"+orderId+"?"))return;
@@ -2432,40 +2336,6 @@
         if(tg?.showAlert)tg.showAlert("Заказ №"+orderId+" отменён.");else alert("Заказ №"+orderId+" отменён.");
         await loadMyVpnOrders();
       }catch(e){if(tg?.showAlert)tg.showAlert(e.message||"Ошибка отмены.");else alert(e.message||"Ошибка отмены.");}
-    }
-    async function loadVpnCatalog(){
-      const host=document.getElementById("vpnStandardCatalog");if(!host)return;
-      try{
-        const response=await fetch(API_BASE+"/api/vpn/catalog",{cache:"no-store"});
-        const data=await response.json();
-        if(!response.ok)throw new Error(data.detail||"Не удалось загрузить VPN-каталог");
-        const priority={singapore_exclusive:0,turkey4:1};
-        const items=(data.items||[]).filter(p=>p.active!==false).sort((a,b)=>(priority[a.plan_code]??2)-(priority[b.plan_code]??2));
-        host.innerHTML=items.map((p,index)=>{
-          const price=Number(p.price_rub)||0,old=Number(p.old_price_rub)||0;
-          const saving=Math.max(0,old-price);
-          const discount=old>price?((saving/old)*100).toFixed(0):"";
-          const period=p.period_label||((Number(p.months)>0)?p.months+' мес.':'—');
-          const button=p.button_label||'Выбрать';
-          const oldPrice=old>price?'<span style="margin-left:8px;color:#64748b;font-size:13px;font-weight:500;text-decoration:line-through">'+old.toLocaleString("ru-RU")+' ₽</span>':'';
-          const discountBadge=old>price?'<span style="display:inline-flex;align-self:flex-start;width:max-content;max-width:max-content;flex:0 0 auto;margin:0 0 8px;padding:4px 9px;border-radius:20px;background:#dcfce7;color:#087b53;font-size:11px;font-weight:800">-'+discount+'%</span>':'';
-          const badge=p.badge?'<div style="align-self:flex-start;display:inline-flex;padding:4px 10px;margin-bottom:8px;border:1px solid #d8ad45;border-radius:20px;color:#8a5b00;background:#fff8df;font-size:11px;letter-spacing:1px;font-weight:800">'+escapeHtml(p.badge)+'</div>':'';
-          const monthly=Number(p.months)>1?'<div class="vpn-monthly">'+Math.round(price/Number(p.months)).toLocaleString("ru-RU")+' ₽ в месяц</div>':'';
-          const features=[];
-          if(p.traffic)features.push(escapeHtml(p.traffic)+' трафика');
-          if(p.description){
-            features.push(escapeHtml(p.description));
-          }else{
-            features.push('Скорость до 1 Гбит/с');
-            features.push('Безлимит трафика');
-            features.push('До 10 устройств');
-            features.push('Все страны в одной подписке (без РФ) — локацию переключаете в Hiddify / Happ');
-          }
-          const featureList=features.length?'<div class="vpn-features">'+features.map(x=>'<div class="vpn-feature">'+x+'</div>').join("")+'</div>':'';
-          const purchase='<div class="vpn-card-spacer"></div><button type="button" onclick="createVpnOrder('+Number(p.months)+',\''+p.plan_code+'\')">'+escapeHtml(button)+'</button>';
-          return '<article class="vpn-card">'+discountBadge+badge+'<h3>'+escapeHtml(p.title)+'</h3><div class="vpn-price">'+price.toLocaleString("ru-RU")+' ₽'+oldPrice+'</div>'+monthly+featureList+purchase+'</article>';
-        }).join("")||'<div class="section-subtitle">Сейчас нет доступных VPN-тарифов.</div>';
-      }catch(e){host.textContent=e.message||"Не удалось загрузить тарифы.";}
     }
     async function loadVpnPartnerInfo(){
       const status=document.getElementById("vpnPartnerStatus"),box=document.getElementById("vpnPartnerInfo");
