@@ -779,7 +779,7 @@
     <label for="premiumRecipient" style="display:block;text-align:left;margin:14px 0 6px;color:#f2d78f">Username получателя в Telegram</label>
     <input id="premiumRecipient" autocomplete="off" placeholder="@username">
     <p style="font-size:12px;color:#aaa;line-height:1.5">После оформления заказ появится у владельца магазина. Подписка будет выдана вручную после подтверждения оплаты.</p>
-    <button id="premiumSubmit" onclick="createPremiumOrder()">📦 Создать заказ</button>
+    <button id="premiumStarsSubmit" onclick="payPremiumStars()" disabled>⭐ Оплатить Stars</button><div id="premiumStarsStatus" class="orderline" style="display:none"></div><button id="premiumSubmit" class="secondary" onclick="createPremiumOrder()">📦 Заказать в рублях</button>
     <div id="premiumResult" style="display:none;margin-top:14px">
       <div class="orderline" id="premiumCreatedOrder"></div>
       <button onclick="openPremiumPayment()">🏦 Перейти к оплате в Т-Банк</button>
@@ -977,12 +977,12 @@
         status.textContent="Всего заказов: "+orders.length+" · заявок об оплате: "+reported;
         host.innerHTML=orders.length?orders.map(o=>{
           const when=o.created_at?new Date(o.created_at+"Z").toLocaleString():"";
-          const actions=[["Оплачен","Оплачен"],["Заказ выдан","Заказ выдан"],["Отменен","Отменён"],["Выполнен","Выполнен"]];
+          const actions=o.currency==="XTR"?(o.status==="Ожидает оплаты"?[["Отменен","Отменён"]]:[["Заказ выдан","Заказ выдан"],["Выполнен","Выполнен"]]):[["Оплачен","Оплачен"],["Заказ выдан","Заказ выдан"],["Отменен","Отменён"],["Выполнен","Выполнен"]];
           return '<div style="padding:13px;border:1px solid '+(o.status==="Покупатель сообщил об оплате"?"#d7a93b":"#6e5426")+';border-radius:13px;background:#151322">'+
             '<b>💎 Premium-заказ #'+o.id+'</b><br>'+
             'Покупатель: '+(o.username?"@"+escapeHtml(o.username):"без username")+' · ID '+o.user_id+'<br>'+
             'Получатель: <b>@'+escapeHtml(o.recipient)+'</b><br>'+
-            'Подписка: <b>'+Number(o.months)+' месяцев</b> · Сумма: <b>'+Number(o.price).toLocaleString("ru-RU")+' ₽</b><br>'+
+            'Подписка: <b>'+Number(o.months)+' месяцев</b> · Сумма: <b>'+Number(o.price).toLocaleString("ru-RU")+' '+(o.currency==="XTR"?"⭐":"₽")+'</b><br>'+
             'Статус: <b>'+escapeHtml(o.status)+'</b><br><small>'+escapeHtml(when)+'</small>'+
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px">'+
             actions.map(([label,st])=>'<button type="button" class="secondary" '+(st===o.status?'disabled style="opacity:.5"':'')+' onclick="setPremiumOrderStatus('+o.id+',\''+st+'\')">'+label+'</button>').join("")+
@@ -1618,17 +1618,47 @@
     let premiumBusy = false;
     const BANK_PAYMENT_URL = "https://www.tbank-online.com/rm/r_WZlztaRLrZ.hhcTUJjdlP/gINWL2608";
 
-    function selectPremium(months, price) {
-      selectedPremium = {months, price};
+    function selectPremium(months, price, priceXtr) {
+      selectedPremium = {months, price, priceXtr};
       premiumOrder = null;
       document.getElementById("premiumRecipient").value = "";
       document.getElementById("premiumOrderName").textContent = "Срок: " + months + " мес.";
-      document.getElementById("premiumOrderPrice").textContent = "К оплате: " + price.toLocaleString("ru-RU") + " ₽";
+      document.getElementById("premiumOrderPrice").textContent = "Цена: " + price.toLocaleString("ru-RU") + " ₽"+(priceXtr>0?" / "+priceXtr.toLocaleString("ru-RU")+" ⭐":"");
+      const sb=document.getElementById("premiumStarsSubmit");sb.disabled=!(priceXtr>0);sb.textContent=priceXtr>0?"⭐ Оплатить "+priceXtr.toLocaleString("ru-RU")+" Stars":"⭐ Stars пока недоступны";
+      document.getElementById("premiumStarsStatus").style.display="none";
       document.getElementById("premiumResult").style.display = "none";
       document.getElementById("premiumSubmit").disabled = false;
-      document.getElementById("premiumSubmit").textContent = "📦 Создать заказ";
+      document.getElementById("premiumSubmit").textContent = "📦 Заказать в рублях";
       document.getElementById("premiumCheckout").style.display = "block";
       document.getElementById("premiumCheckout").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+
+    async function payPremiumStars(){
+      if(premiumBusy)return;
+      if(!tg?.initData||!tg?.openInvoice){alert("Открой Mini App внутри Telegram.");return;}
+      if(!selectedPremium?.priceXtr){alert("Цена в Stars пока недоступна.");return;}
+      const recipient=document.getElementById("premiumRecipient").value.trim();
+      if(!/^@?[A-Za-z0-9_]{5,32}$/.test(recipient)){alert("Введи корректный Telegram username получателя.");return;}
+      premiumBusy=true;
+      const button=document.getElementById("premiumStarsSubmit"),status=document.getElementById("premiumStarsStatus");
+      const rubButton=document.getElementById("premiumSubmit");
+      button.disabled=true;rubButton.disabled=true;status.style.display="block";status.textContent="Создаём счёт Telegram Stars…";
+      document.getElementById("premiumResult").style.display="none";
+      try{
+        const response=await fetch(API_BASE+"/api/premium/invoice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,months:selectedPremium.months,recipient})});
+        const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось создать счёт");
+        premiumOrder=data;
+        tg.openInvoice(data.invoice_url, result=>{
+          premiumBusy=false;button.disabled=false;rubButton.disabled=false;
+          if(result==="paid"||result==="pending"){
+            status.textContent="Заказ №"+data.order_id+" · "+data.price.toLocaleString("ru-RU")+" ⭐ · Ожидаем подтверждение Telegram.";
+            button.disabled=true;rubButton.disabled=true;
+            startCustomerOrderStatusPolling("premium",data.order_id);
+            renderProfile();
+          }else if(result==="cancelled"){status.textContent="Оплата отменена.";}
+          else{status.textContent="Оплата не завершена. Попробуй снова.";}
+        });
+      }catch(e){premiumBusy=false;button.disabled=false;rubButton.disabled=false;status.textContent=e.message||"Не удалось открыть счёт.";}
     }
 
     async function createPremiumOrder() {
@@ -1659,6 +1689,7 @@
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Не удалось создать заказ");
         premiumOrder = data;
+        document.getElementById("premiumStarsSubmit").disabled=true;
         document.getElementById("premiumCreatedOrder").textContent =
           "Заказ №" + data.order_id + " · " + data.months + " мес. · " + data.price.toLocaleString("ru-RU") + " ₽ · Ожидает оплаты";
         document.getElementById("premiumResult").style.display = "block";
@@ -1805,7 +1836,7 @@
     function rubReference(minor){return (Number(minor||0)/100).toLocaleString("ru-RU",{minimumFractionDigits:0,maximumFractionDigits:2});}
     function renderCatalogPricing() {
       const premiumHost=document.getElementById("premiumProducts");
-      if(premiumHost) premiumHost.innerHTML=catalogPricing.premium.filter(p=>p.active!==false).map(p=>{const old=Number(p.price),pct=Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0),price=Number(p.final_price ?? discountedCatalogPrice(old,pct));return '<div class="premium-card"><div class="gift-icon">💎</div><div class="gift-name">'+Number(p.months)+' месяцев</div>'+(pct?'<div class="premium-old">'+old.toLocaleString("ru-RU")+' ₽</div>':'')+'<div class="premium-price">'+price.toLocaleString("ru-RU")+' ₽'+(pct?' <small style="color:#7df0b0">−'+pct+'%</small>':'')+'</div><button type="button" data-action="select-premium" data-months="'+Number(p.months)+'" data-price="'+price+'">Выбрать</button></div>';}).join("")||'<div class="section-subtitle">Тарифы временно недоступны.</div>';
+      if(premiumHost) premiumHost.innerHTML=catalogPricing.premium.filter(p=>p.active!==false).map(p=>{const old=Number(p.price),pct=Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0),price=Number(p.final_price ?? discountedCatalogPrice(old,pct));return '<div class="premium-card"><div class="gift-icon">💎</div><div class="gift-name">'+Number(p.months)+' месяцев</div>'+(pct?'<div class="premium-old">'+old.toLocaleString("ru-RU")+' ₽</div>':'')+'<div class="premium-price">'+price.toLocaleString("ru-RU")+' ₽'+(pct?' <small style="color:#7df0b0">−'+pct+'%</small>':'')+'</div>'+(p.price_xtr?'<div class="gift-badge" style="color:#f4cc67;margin:7px auto">⭐ '+Number(p.price_xtr).toLocaleString("ru-RU")+'</div>':'')+'<button type="button" data-action="select-premium" data-months="'+Number(p.months)+'" data-price="'+price+'" data-price-xtr="'+Number(p.price_xtr||0)+'">Выбрать</button></div>';}).join("")||'<div class="section-subtitle">Тарифы временно недоступны.</div>';
       const icons={"Сердце":"💝","Мишка":"🧸","Подарок":"🎁","Роза":"🌹","Тортик":"🎂","Букет":"💐","Ракета":"🚀","Кубок":"🏆","Кольцо":"💍","Алмаз":"💎","Шампанское":"🍾","Бриллиант/тортик":"💎","Кольцо(2х)/Шампанское":"🥂"};
       const giftHost=document.getElementById("giftProducts");
       if(giftHost){
@@ -1837,20 +1868,20 @@
           const button=event.target.closest('button[data-action="select-premium"]');
           if(!button)return;
           event.preventDefault();
-          selectPremium(Number(button.dataset.months), Number(button.dataset.price));
+          selectPremium(Number(button.dataset.months), Number(button.dataset.price), Number(button.dataset.priceXtr));
         });
       }
     }
     function renderCatalogPricingAdmin() {
       const host=document.getElementById("catalogPricingAdminList"); if(!host)return;
-      host.innerHTML='<h4 style="color:#f4cc67;margin:4px 0">💎 Premium — базовая цена в ₽</h4>'+catalogPricing.premium.map((p,i)=>'<div data-catalog-kind="premium" data-catalog-index="'+i+'" style="padding:10px;border:1px solid #6e5426;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Месяцев<input data-field="months" type="number" min="3" max="12" value="'+Number(p.months)+'" disabled style="width:100%"></label><label>Цена без скидки, ₽<input data-field="price" type="number" min="1" value="'+Number(p.price)+'" style="width:100%"></label><label>Итоговая цена, ₽<input data-field="final_price" type="number" min="1" value="'+Number(p.final_price ?? discountedCatalogPrice(Number(p.price),Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0)))+'" style="width:100%"></label><label>Скидка, %<input data-field="discount_percent" type="number" min="0" max="90" value="'+Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0)+'" style="width:100%"></label><label style="grid-column:1/-1"><input data-field="active" type="checkbox" '+(p.active!==false?'checked':'')+' style="width:auto"> Показывать тариф</label></div>').join("")+'<h4 style="color:#f4cc67;margin:8px 0 4px">🎁 Подарки — XTR и справочная цена в ₽</h4>'+catalogPricing.gifts.map((g,i)=>'<div data-catalog-kind="gift" data-catalog-index="'+i+'" style="padding:10px;border:1px solid #6e5426;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Название<input data-field="name" value="'+escapeHtml(g.name)+'" disabled style="width:100%"></label><label>Цена без скидки, XTR<input data-field="price" type="number" min="1" value="'+Number(g.price)+'" style="width:100%"></label><label>Ориентир, ₽<input data-field="reference_rub_minor" type="number" min="0" step="0.01" value="'+Number(g.reference_rub_minor||0)/100+'" style="width:100%"></label><label>Скидка XTR, %<input data-field="discount_percent" type="number" min="0" max="90" value="'+Number(g.discount_percent ?? catalogPricing.gifts_discount_percent ?? 0)+'" style="width:100%"></label><label>Остаток, шт.<input data-field="stock" type="number" min="0" value="'+(g.stock==null?'':Number(g.stock))+'" style="width:100%"></label><label style="display:flex;align-items:center;gap:6px"><input data-field="active" type="checkbox" '+(g.active!==false?'checked':'')+' style="width:auto"> Активен</label></div>').join("");
+      host.innerHTML='<h4 style="color:#f4cc67;margin:4px 0">💎 Premium — базовая цена в ₽</h4>'+catalogPricing.premium.map((p,i)=>'<div data-catalog-kind="premium" data-catalog-index="'+i+'" style="padding:10px;border:1px solid #6e5426;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Месяцев<input data-field="months" type="number" min="3" max="12" value="'+Number(p.months)+'" disabled style="width:100%"></label><label>Цена без скидки, ₽<input data-field="price" type="number" min="1" value="'+Number(p.price)+'" style="width:100%"></label><label>Итоговая цена, ₽<input data-field="final_price" type="number" min="1" value="'+Number(p.final_price ?? discountedCatalogPrice(Number(p.price),Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0)))+'" style="width:100%"></label><label>Цена в Stars<input data-field="price_xtr" type="number" min="1" value="'+(p.price_xtr??'')+'" style="width:100%"></label><label>Скидка, %<input data-field="discount_percent" type="number" min="0" max="90" value="'+Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0)+'" style="width:100%"></label><label style="grid-column:1/-1"><input data-field="active" type="checkbox" '+(p.active!==false?'checked':'')+' style="width:auto"> Показывать тариф</label></div>').join("")+'<h4 style="color:#f4cc67;margin:8px 0 4px">🎁 Подарки — XTR и справочная цена в ₽</h4>'+catalogPricing.gifts.map((g,i)=>'<div data-catalog-kind="gift" data-catalog-index="'+i+'" style="padding:10px;border:1px solid #6e5426;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Название<input data-field="name" value="'+escapeHtml(g.name)+'" disabled style="width:100%"></label><label>Цена без скидки, XTR<input data-field="price" type="number" min="1" value="'+Number(g.price)+'" style="width:100%"></label><label>Ориентир, ₽<input data-field="reference_rub_minor" type="number" min="0" step="0.01" value="'+Number(g.reference_rub_minor||0)/100+'" style="width:100%"></label><label>Скидка XTR, %<input data-field="discount_percent" type="number" min="0" max="90" value="'+Number(g.discount_percent ?? catalogPricing.gifts_discount_percent ?? 0)+'" style="width:100%"></label><label>Остаток, шт.<input data-field="stock" type="number" min="0" value="'+(g.stock==null?'':Number(g.stock))+'" style="width:100%"></label><label style="display:flex;align-items:center;gap:6px"><input data-field="active" type="checkbox" '+(g.active!==false?'checked':'')+' style="width:auto"> Активен</label></div>').join("");
     }
     function syncCatalogPricingInputs() {
       catalogPricing.premium_discount_percent=Number(document.getElementById("premiumDiscountPercent")?.value ?? catalogPricing.premium_discount_percent ?? 0);
       catalogPricing.gifts_discount_percent=Number(document.getElementById("giftsDiscountPercent")?.value ?? catalogPricing.gifts_discount_percent ?? 0);
       document.querySelectorAll("[data-catalog-kind]").forEach(row=>{
         const kind=row.dataset.catalogKind, i=Number(row.dataset.catalogIndex), item=catalogPricing[kind==="premium"?"premium":"gifts"][i]; if(!item)return;
-        row.querySelectorAll("[data-field]").forEach(input=>{const field=input.dataset.field;item[field]=field==="reference_rub_minor"?Math.round(Number(input.value)*100):(field==="stock"&&input.value===""?null:(input.type==="checkbox"?input.checked:(input.type==="number"?Number(input.value):input.value)));});
+        row.querySelectorAll("[data-field]").forEach(input=>{const field=input.dataset.field;item[field]=field==="reference_rub_minor"?Math.round(Number(input.value)*100):((field==="stock"||field==="price_xtr")&&input.value===""?null:(input.type==="checkbox"?input.checked:(input.type==="number"?Number(input.value):input.value)));});
       });
     }
     function refreshGiftCartPrices(){
@@ -2063,8 +2094,9 @@
           if(el)el.textContent="Статус: "+label;
         });
       } else {
-        const el=document.getElementById("premiumCreatedOrder");
-        if(el)el.textContent="Заказ №"+premiumOrder.order_id+" · "+premiumOrder.months+" мес. · "+Number(premiumOrder.price).toLocaleString("ru-RU")+" ₽ · "+label;
+        const xtr=premiumOrder?.currency==="XTR";
+        const el=document.getElementById(xtr?"premiumStarsStatus":"premiumCreatedOrder");
+        if(el&&premiumOrder)el.textContent="Заказ №"+premiumOrder.order_id+" · "+premiumOrder.months+" мес. · "+Number(premiumOrder.price).toLocaleString("ru-RU")+(xtr?" ⭐":" ₽")+" · "+label;
       }
     }
     function startCustomerOrderStatusPolling(service, orderId) {
