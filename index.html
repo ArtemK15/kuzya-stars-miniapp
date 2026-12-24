@@ -48,6 +48,7 @@
     .contact-name { display:block; font-size:13px; font-weight:700; line-height:1.35; }
     .contact-handle { display:block; margin-top:3px; color:#a9a3bf; font-size:10px; line-height:1.35; overflow-wrap:anywhere; }
     .contact-arrow { color:#f4cc67; font-size:20px; flex:0 0 auto; }
+    .contact-link.channel-link { grid-column:1/-1; }
     .contact-link.support-link { grid-column:1/-1; border-color:#8d6b2c; background:linear-gradient(110deg,#35260f,#211b2d); }
     .contact-link.support-link .contact-icon { background:linear-gradient(145deg,#8a6828,#d4a943); color:#17121a; }
     .contacts-note { margin:13px 0 0; color:#77758f; font-size:11px; text-align:center; line-height:1.5; }
@@ -848,22 +849,12 @@ function syncPubgBonusContact() {
         <span class="contact-copy"><span class="contact-name">Telegram</span><span class="contact-handle">@saskofff</span></span>
         <span class="contact-arrow" aria-hidden="true">›</span>
       </a>
-      <a class="contact-link" href="https://www.instagram.com/tema.kuzm" target="_blank" rel="noopener noreferrer" aria-label="Открыть Instagram">
-        <span class="contact-icon" aria-hidden="true">📸</span>
-        <span class="contact-copy"><span class="contact-name">Instagram</span><span class="contact-handle">@tema.kuzm</span></span>
-        <span class="contact-arrow" aria-hidden="true">›</span>
-      </a>
       <a class="contact-link" href="https://www.tiktok.com/@kuzya22rus" target="_blank" rel="noopener noreferrer" aria-label="Открыть TikTok">
         <span class="contact-icon" aria-hidden="true">♪</span>
         <span class="contact-copy"><span class="contact-name">TikTok</span><span class="contact-handle">@kuzya22rus</span></span>
         <span class="contact-arrow" aria-hidden="true">›</span>
       </a>
-      <a class="contact-link" href="https://vk.ru/artem.kuzm" target="_blank" rel="noopener noreferrer" aria-label="Открыть ВКонтакте">
-        <span class="contact-icon" aria-hidden="true" style="font-size:13px;background:#244b91">VK</span>
-        <span class="contact-copy"><span class="contact-name">ВКонтакте</span><span class="contact-handle">artem.kuzm</span></span>
-        <span class="contact-arrow" aria-hidden="true">›</span>
-      </a>
-      <a class="contact-link" href="https://t.me/kuzgram" target="_blank" rel="noopener noreferrer" aria-label="Открыть другие соцсети в Telegram">
+      <a class="contact-link channel-link" href="https://t.me/kuzgram" target="_blank" rel="noopener noreferrer" aria-label="Открыть другие соцсети в Telegram">
         <span class="contact-icon" aria-hidden="true">💫</span>
         <span class="contact-copy"><span class="contact-name">Другие соцсети</span><span class="contact-handle">Kuzgram</span></span>
         <span class="contact-arrow" aria-hidden="true">›</span>
