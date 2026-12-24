@@ -524,6 +524,9 @@
 #pubgUcCatalog .pubg-bonus .pubg-pack input:checked+span{background:#46341d;border-color:#ffc967}
 #pubgUcCatalog .pubg-bonus .pubg-pack small{color:#d8d0bc;font-size:.71rem;line-height:1.3}
 #pubgUcCatalog .pubg-bonus .pubg-pack b{font-size:1rem}
+#pubgUcCatalog .pubg-bonus-contact{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;margin-top:.75rem;padding:.7rem .75rem;box-sizing:border-box;border:1px solid #f4c769;border-radius:11px;background:linear-gradient(115deg,#c59a43,#f4c769);color:#21170a;text-decoration:none;font-weight:850;font-size:.94rem;box-shadow:0 3px 14px #d5a74a24}
+#pubgUcCatalog .pubg-bonus-contact[hidden]{display:none!important}
+#pubgUcCatalog .pubg-bonus-contact:focus-visible{outline:2px solid #fff3cc;outline-offset:3px}
 #pubgUcCatalog .pubg-summary{margin-top:.85rem;padding:.7rem .75rem;border-radius:10px;background:#23232d}
 #pubgUcCatalog output{color:#f9d588;font-weight:700;font-size:.92rem}
 #pubgUcCatalog .pubg-summary p{margin:.25rem 0 0;color:#c4bec9;font-size:.8rem;line-height:1.4}
@@ -538,6 +541,8 @@
             <legend class="pubg-bonus-heading">🎁 Бонусная акция <span class="pubg-bonus-badge">БОНУС UC</span></legend>
             <p class="pubg-note">Есть шанс получить больше UC. Дополнительное количество не гарантируется.</p>
             <div class="pubg-grid" id="pubgBonusGrid"></div>
+            <a class="pubg-bonus-contact" id="pubgBonusContact" hidden target="_blank" rel="noopener noreferrer">💬 Оформить акцию</a>
+            <p class="pubg-note" id="pubgBonusContactHint" style="margin:.65rem 0 0">Выбери акционный пакет, чтобы написать владельцу магазина.</p>
           </fieldset>
           <fieldset>
             <legend>Выбери пакет UC</legend>
@@ -552,14 +557,41 @@
         </div>
       </article>
       <script>
+function syncPubgBonusContact() {
+  const contact=document.getElementById('pubgBonusContact'), hint=document.getElementById('pubgBonusContactHint');
+  const option=document.querySelector('#pubgBonusGrid input[name="pubg-uc-package"]:checked');
+  const isBonus=!!option && option.value.startsWith('bonus:');
+  const quantity=Number(option?.dataset.pubgUc), price=Number(option?.dataset.priceRub);
+  const valid=isBonus&&Number.isInteger(quantity)&&quantity>0&&Number.isInteger(price)&&price>0;
+  contact.hidden=!valid;
+  if(!valid){
+    contact.removeAttribute('href');
+    hint.textContent='Выбери акционный пакет, чтобы написать владельцу магазина.';
+    return;
+  }
+  const q=quantity.toLocaleString('ru-RU'), p=price.toLocaleString('ru-RU');
+  const message='Здравствуйте! Хочу уточнить оформление акции PUBG Mobile: '+q+' UC — '+p+' ₽. Пакет доступен?';
+  contact.href='https://t.me/saskofff?text='+encodeURIComponent(message);
+  hint.textContent='Откроется чат @saskofff с черновиком сообщения. Отправка вручную.';
+}
 (() => {
   const panel = document.getElementById('pubgUcCatalog');
   const output = document.getElementById('pubgUcSelected');
-  if (!panel || !output) return;
+  const contact=document.getElementById('pubgBonusContact');
+  if (!panel || !output || !contact) return;
   panel.addEventListener('change', (event) => {
     const option = event.target;
     if (option.name === 'pubg-uc-package' && option.checked && option.dataset.label) {
       output.textContent = option.dataset.label;
+      syncPubgBonusContact();
+    }
+  });
+  contact.addEventListener('click', event=>{
+    const url=contact.getAttribute('href');
+    if(!url){event.preventDefault();return;}
+    const webApp=window.Telegram?.WebApp;
+    if(typeof webApp?.openTelegramLink==='function'){
+      try{webApp.openTelegramLink(url);event.preventDefault();}catch(e){/* Normal HTTPS link remains the fallback. */}
     }
   });
 })();
@@ -893,6 +925,7 @@
           renderPacks(bonusGrid,bonusPacks,true);
           bonusSection.hidden=bonusPacks.length===0;
           renderPacks(grid,data.pubg_uc,false);
+          syncPubgBonusContact();
           servicePricing=data;
           const amount=document.getElementById("steamAmountInput"),s=data.steam;
           amount.min=s.min_rub;amount.max=s.max_rub;amount.disabled=false;
@@ -904,6 +937,7 @@
           servicePricing=null;
           document.getElementById("pubgBonusSection").hidden=true;
           document.getElementById("pubgBonusGrid").replaceChildren();
+          syncPubgBonusContact();
           document.getElementById("pubgUcSelected").textContent="Пакет не выбран";
           const grid=document.getElementById("pubgPriceGrid");grid.replaceChildren();
           const msg=document.createElement("p");msg.className="pubg-note";msg.textContent="Цены временно недоступны. Открой раздел заново.";grid.append(msg);
