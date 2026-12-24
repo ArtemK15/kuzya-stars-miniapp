@@ -48,6 +48,11 @@
     .contact-name { display:block; font-size:13px; font-weight:700; line-height:1.35; }
     .contact-handle { display:block; margin-top:3px; color:#a9a3bf; font-size:10px; line-height:1.35; overflow-wrap:anywhere; }
     .contact-arrow { color:#f4cc67; font-size:20px; flex:0 0 auto; }
+    .contact-link.vpn-link { border-color:#37634c; background:linear-gradient(145deg,#193626,#18251f); }
+    .contact-link.vpn-link:hover { border-color:#7bc98b; background:linear-gradient(145deg,#254c35,#192b23); }
+    .contact-link.vpn-link .contact-icon { background:linear-gradient(140deg,#2c6548,#3c8059); color:#e2ffe8; }
+    .contact-link.vpn-link .contact-name,.contact-link.vpn-link .contact-arrow { color:#b8f5c5; }
+    .contact-link.vpn-link .contact-handle { color:#b0d1b7; }
     .contact-link.support-link { grid-column:1/-1; border-color:#8d6b2c; background:linear-gradient(110deg,#35260f,#211b2d); }
     .contact-link.support-link .contact-icon { background:linear-gradient(145deg,#8a6828,#d4a943); color:#17121a; }
     .contacts-note { margin:13px 0 0; color:#77758f; font-size:11px; text-align:center; line-height:1.5; }
@@ -156,6 +161,10 @@
       .products { gap: 9px; }
       .gift-card, .premium-card { padding: 13px 8px; }
     }
+    .nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .proxy-card { border:1px solid #6f5526; border-radius:18px; padding:17px; background:radial-gradient(ellipse at top right,#3b2b1645,transparent 60%),linear-gradient(145deg,#1b1929,#10101b); }
+    .proxy-card button:disabled { opacity:.65; cursor:not-allowed; filter:none; transform:none; box-shadow:none; }
+    @media (min-width:700px) { .nav { grid-template-columns:repeat(7,minmax(0,1fr)); } }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
     }
@@ -450,6 +459,18 @@
       #payment .orderline, #giftCheckout .orderline, #premiumCheckout .orderline { padding: 10px; }
     }
 
+    #giftProducts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:680px;margin:12px auto 22px}
+    #giftProducts .gift-tile {min-width:0;min-height:145px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:12px 3px;border-radius:16px;border:1px solid #352f3f;background:linear-gradient(150deg,#1c1e2b,#121421);color:#fff;box-shadow:0 3px 8px #0004;cursor:pointer}
+    #giftProducts .gift-tile:active {transform:scale(.97)}
+    #giftProducts .gift-tile:disabled{opacity:.55}
+    #giftProducts .gift-picture {font-size:clamp(39px,12vw,70px);line-height:1.12;min-height:75px;display:grid;place-items:center}
+    #giftProducts .gift-tile-name{font-size:clamp(10px,3vw,13px);line-height:1.15;text-align:center;overflow-wrap:anywhere;font-weight:600}
+    #giftProducts .gift-badge {white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;background:#3a3124;color:#ffd372;border-radius:30px;font-weight:700;font-size:13px;padding:5px 9px;width:auto;max-width:100%;box-sizing:border-box}
+    #giftProducts .gift-secondary {font-size:10px;color:#aca7b9;white-space:nowrap}
+    .gift-view-switch{display:flex;gap:6px;max-width:320px;margin:12px auto;background:#161522;border-radius:14px;padding:4px}
+    .gift-view-switch button{flex:1;background:transparent;color:#c5becd;border:1px solid transparent;border-radius:10px;padding:9px;box-shadow:none}
+    .gift-view-switch button[aria-pressed=true]{background:#e2b95e;color:#171421;border-color:#e2b95e;font-weight:700}
+    @media(max-width:375px){#giftProducts{gap:6px}#giftProducts .gift-tile{min-height:125px;padding:9px 2px}#giftProducts .gift-picture{min-height:55px}#giftProducts .gift-badge{font-size:12px;padding:4px 7px}}
   </style>
 </head>
 <body>
@@ -463,6 +484,7 @@
   <nav class="nav">
     <button onclick="showTab('shop')">🏠 Магазин</button>
     <button onclick="showTab('services')">🎮 Все игры и сервисы</button>
+
     <button onclick="showTab('cart')">🛒 Корзина <span id="cartCount">0</span></button>
     <button onclick="showTab('profile')">👤 Кабинет</button>
     <button id="analyticsNavButton" onclick="showTab('analytics')" style="display:none">📊 Статистика</button>
@@ -482,23 +504,131 @@
         </div>
         <button type="button" style="margin-top:14px" onclick="showSteamPage()">Открыть Steam</button>
       </div>
+      <style>
+#pubgUcCatalog{box-sizing:border-box;padding:0;overflow:hidden;text-align:left;background:#171820;color:#f8f2e7;border:1px solid #55462d;border-radius:20px;font-family:inherit}
+#pubgUcCatalog .pubg-hero{position:relative;padding:1.15rem;display:flex;align-items:center;gap:.85rem;background:linear-gradient(112deg,#302516,#202027 70%);border-bottom:1px solid #55462d}
+#pubgUcCatalog .pubg-emblem{display:grid;place-items:center;flex:0 0 3rem;height:3rem;color:#21170a;background:#f4c769;border-radius:12px;font-weight:900;letter-spacing:-.04em}
+#pubgUcCatalog .pubg-kicker{display:block;color:#f4c769;font-size:.69rem;font-weight:800;letter-spacing:.13em;text-transform:uppercase;margin-bottom:.3rem}
+#pubgUcCatalog h3{margin:0;color:#fff4dc;font-size:1.32rem;line-height:1.15}
+#pubgUcCatalog .pubg-body{padding:1rem}
+#pubgUcCatalog fieldset{margin:0;padding:0;min-width:0;border:0}
+#pubgUcCatalog legend{padding:0;font-weight:750;color:#f8f2e7}
+#pubgUcCatalog .pubg-note{margin:.4rem 0 .85rem;color:#c4bec9;font-size:.84rem;line-height:1.5}
+#pubgUcCatalog .pubg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:.5rem}
+#pubgUcCatalog .pubg-pack{display:block;position:relative;cursor:pointer;min-width:0}
+#pubgUcCatalog .pubg-pack input{position:absolute;width:1px;height:1px;opacity:0}
+#pubgUcCatalog .pubg-pack span{display:flex;min-height:44px;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:.35rem;row-gap:.1rem;padding:.38rem .55rem;border-radius:10px;border:1px solid #49424d;background:#23232d;color:#f6f1e7;font-size:.83rem;box-sizing:border-box}
+#pubgUcCatalog .pubg-pack b{color:#f9d588;white-space:nowrap}
+#pubgUcCatalog #pubgPriceGrid .pubg-pack small{color:#c4bec9;font-size:.72rem;display:block;flex-basis:100%}
+#pubgUcCatalog .pubg-pack input:checked+span{background:#3a2f1e;border-color:#ffc967}
+#pubgUcCatalog .pubg-pack input:focus-visible+span{outline:2px solid #fff3cc;outline-offset:2px}
+#pubgUcCatalog .pubg-bonus{margin:0 0 1rem;padding:.85rem;border-radius:14px;border:1px solid #d5a74a;background:linear-gradient(145deg,#392c17 0%,#252131 100%);box-shadow:0 4px 20px #d5a74a14}
+#pubgUcCatalog .pubg-bonus-heading{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:1.04rem;font-weight:850;color:#ffe29e;margin:0}
+#pubgUcCatalog .pubg-bonus-badge{display:inline-block;border-radius:999px;background:#f4c769;color:#2a1b0c;font-size:.67rem;padding:.25rem .55rem;letter-spacing:.04em}
+#pubgUcCatalog .pubg-bonus .pubg-grid{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+#pubgUcCatalog .pubg-bonus .pubg-pack span{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:77px;padding:.65rem;background:#27232b;border-color:#745b31;gap:.18rem}
+#pubgUcCatalog .pubg-bonus .pubg-pack input:checked+span{background:#46341d;border-color:#ffc967}
+#pubgUcCatalog .pubg-bonus .pubg-pack small{color:#d8d0bc;font-size:.71rem;line-height:1.3}
+#pubgUcCatalog .pubg-bonus .pubg-pack b{font-size:1rem}
+#pubgUcCatalog .pubg-bonus-contact{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;margin-top:.75rem;padding:.7rem .75rem;box-sizing:border-box;border:1px solid #f4c769;border-radius:11px;background:linear-gradient(115deg,#c59a43,#f4c769);color:#21170a;text-decoration:none;font-weight:850;font-size:.94rem;box-shadow:0 3px 14px #d5a74a24}
+#pubgUcCatalog .pubg-bonus-contact[hidden]{display:none!important}
+#pubgUcCatalog .pubg-bonus-contact:focus-visible{outline:2px solid #fff3cc;outline-offset:3px}
+#pubgUcCatalog .pubg-summary{margin-top:.85rem;padding:.7rem .75rem;border-radius:10px;background:#23232d}
+#pubgUcCatalog output{color:#f9d588;font-weight:700;font-size:.92rem}
+#pubgUcCatalog .pubg-summary p{margin:.25rem 0 0;color:#c4bec9;font-size:.8rem;line-height:1.4}
+#pubgUcCatalog #pubgCheckoutForm[hidden]{display:none!important}
+#pubgUcCatalog #pubgPayButton{margin-top:12px;background:linear-gradient(115deg,#c59a43,#f4c769);color:#21170a;font-weight:850}
+#pubgUcCatalog #pubgPayButton:disabled{opacity:.55;cursor:not-allowed}
+      </style>
+      <article class="gift-card" id="pubgUcCatalog">
+        <header class="pubg-hero">
+          <span class="pubg-emblem" aria-hidden="true">UC</span>
+          <div><span class="pubg-kicker">Пополнение по Player ID</span><h3>PUBG Mobile</h3></div>
+        </header>
+        <div class="pubg-body">
+          <fieldset class="pubg-bonus" id="pubgBonusSection" hidden>
+            <legend class="pubg-bonus-heading">🎁 Бонусная акция <span class="pubg-bonus-badge">БОНУС UC</span></legend>
+            <p class="pubg-note">Есть шанс получить больше UC. Дополнительное количество не гарантируется.</p>
+            <div class="pubg-grid" id="pubgBonusGrid"></div>
+            <a class="pubg-bonus-contact" id="pubgBonusContact" hidden target="_blank" rel="noopener noreferrer">💬 Оформить акцию</a>
+            <p class="pubg-note" id="pubgBonusContactHint" style="margin:.65rem 0 0">Выбери акционный пакет, чтобы написать владельцу магазина.</p>
+          </fieldset>
+          <fieldset>
+            <legend>Выбери пакет UC</legend>
+            <p class="pubg-note">Выбери пакет. Оплата в Telegram Stars, рядом указан ориентир в рублях.</p>
+            <div class="pubg-grid" id="pubgPriceGrid"><p class="pubg-note">Загружаем актуальные цены…</p>
+            </div>
+          </fieldset>
+          <div class="pubg-summary">
+            <output id="pubgUcSelected" aria-live="polite">Пакет не выбран</output>
+            <p id="pubgPurchaseNote">Выбери обычный пакет, чтобы оформить заказ.</p>
+            <div id="pubgCheckoutForm" hidden>
+              <label for="pubgPlayerId" style="display:block;margin:12px 0 6px;color:#ffe29e;font-weight:700">Player ID</label>
+              <input id="pubgPlayerId" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Например, 1234567890" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #6e5426;border-radius:10px;background:#151421;color:#fff">
+              <p>Укажи ID из профиля PUBG Mobile. Пароль не нужен. Выдача вручную после подтверждения оплаты.</p>
+              <button type="button" id="pubgPayButton" onclick="payPubgUc()" disabled>⭐ Оплатить Stars</button>
+              <div id="pubgCheckoutStatus" class="section-subtitle" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+      <script>
+function syncPubgBonusContact() {
+  const contact=document.getElementById('pubgBonusContact'), hint=document.getElementById('pubgBonusContactHint');
+  const option=document.querySelector('#pubgBonusGrid input[name="pubg-uc-package"]:checked');
+  const isBonus=!!option && option.value.startsWith('bonus:');
+  const quantity=Number(option?.dataset.pubgUc), price=Number(option?.dataset.priceRub);
+  const valid=isBonus&&Number.isInteger(quantity)&&quantity>0&&Number.isInteger(price)&&price>0;
+  contact.hidden=!valid;
+  if(!valid){
+    contact.removeAttribute('href');
+    hint.textContent='Выбери акционный пакет, чтобы написать владельцу магазина.';
+    return;
+  }
+  const q=quantity.toLocaleString('ru-RU'), p=price.toLocaleString('ru-RU');
+  const message='Здравствуйте! Хочу уточнить оформление акции PUBG Mobile: '+q+' UC — '+p+' ₽. Пакет доступен?';
+  contact.href='https://t.me/saskofff?text='+encodeURIComponent(message);
+  hint.textContent='Откроется чат @saskofff с черновиком сообщения. Отправка вручную.';
+}
+(() => {
+  const panel = document.getElementById('pubgUcCatalog');
+  const output = document.getElementById('pubgUcSelected');
+  const contact=document.getElementById('pubgBonusContact');
+  if (!panel || !output || !contact) return;
+  panel.addEventListener('change', (event) => {
+    const option = event.target;
+    if (option.name === 'pubg-uc-package' && option.checked && option.dataset.label) {
+      output.textContent = option.dataset.label;
+      syncPubgBonusContact();
+      if(typeof syncPubgCheckout==="function")syncPubgCheckout();
+    }
+  });
+  contact.addEventListener('click', event=>{
+    const url=contact.getAttribute('href');
+    if(!url){event.preventDefault();return;}
+    const webApp=window.Telegram?.WebApp;
+    if(typeof webApp?.openTelegramLink==='function'){
+      try{webApp.openTelegramLink(url);event.preventDefault();}catch(e){/* Normal HTTPS link remains the fallback. */}
+    }
+  });
+})();
+      </script>
     </div>
   </section>
   <section class="profile" id="steamPanel">
     <h2>🎮 Пополнение Steam</h2>
-    <p class="section-subtitle">Укажи логин аккаунта Steam (не имя профиля и не пароль), сумму пополнения и способ оплаты. Минимум 100 ₽. Наценка магазина — 5%.</p>
+    <p class="section-subtitle" id="steamPricingDescription">Укажи логин аккаунта Steam (не имя профиля и не пароль), сумму пополнения и способ оплаты. Загружаем условия…</p>
     <div style="padding:16px;border:1px solid #6e5426;border-radius:16px;background:#171522">
       <label for="steamLoginInput">Логин аккаунта Steam</label>
       <input id="steamLoginInput" maxlength="64" autocomplete="off" placeholder="Твой логин Steam" style="width:100%;padding:13px;margin:8px 0 14px;background:#0b0b18;color:#fff;border:1px solid #6e5426">
       <label for="steamAmountInput">Сумма пополнения, ₽</label>
-      <input id="steamAmountInput" type="number" min="100" max="10000" step="1" value="100" oninput="updateSteamTotal()" style="width:100%;padding:13px;margin:8px 0;background:#0b0b18;color:#fff;border:1px solid #6e5426">
-      <div id="steamTotalPreview" class="orderline">К оплате: 105 ₽</div>
+      <input id="steamAmountInput" type="number" step="1" disabled oninput="updateSteamTotal()" style="width:100%;padding:13px;margin:8px 0;background:#0b0b18;color:#fff;border:1px solid #6e5426">
+      <div id="steamTotalPreview" class="orderline">Загрузка актуальной цены…</div>
       <div style="font-weight:bold;margin:14px 0 8px">Способ оплаты</div>
       <div class="payment-methods">
-        <button type="button" id="steamSbpButton" class="payment-method active" onclick="selectSteamPayment('sbp')">СБП</button>
-        <button type="button" id="steamCardButton" class="payment-method" onclick="selectSteamPayment('card')">Перевод на карту</button>
+        <button type="button" id="steamCardButton" class="payment-method active" onclick="selectSteamPayment('card')">Перевод на карту</button>
       </div>
-      <button type="button" onclick="createSteamOrder()">Создать заказ</button>
+      <button type="button" id="steamCreateOrderButton" onclick="createSteamOrder()" disabled>Создать заказ</button>
       <div id="steamOrderStatus" class="section-subtitle" style="margin-top:12px"></div>
       <div id="steamPaymentDetails" style="display:none;text-align:left;margin-top:14px"></div>
       <button id="steamPaidButton" type="button" style="display:none;margin-top:12px" onclick="reportSteamPaid()">✅ Оплатил</button>
@@ -508,6 +638,8 @@
   <section class="profile" id="profilePanel">
     <h2>👤 Личный кабинет</h2><div id="profileInfo">Загрузка профиля Telegram…</div>
     <h3>📦 Мои заказы</h3><div id="profileOrders">Открываю историю заказов…</div>
+    <div id="pubgMyOrders" style="display:none;margin-top:18px"></div>
+    <div id="vpnMyOrders" style="display:none;margin-top:18px"></div>
   </section>
   <section class="profile" id="analyticsPanel">
     <h2>✨ KUZYA ANALYTICS</h2>
@@ -590,6 +722,11 @@
     <button type="button" class="secondary" onclick="loadSteamAdminOrders()">🔄 Обновить Steam-заказы</button>
     <div id="steamAdminStatus" class="section-subtitle" style="margin-top:8px"></div>
     <div id="steamAdminOrders" style="display:grid;gap:10px;margin:12px 0"></div>
+    <h3>🎮 Заказы PUBG Mobile UC</h3>
+    <p class="section-subtitle">После подтверждения Telegram Stars пополни Player ID вручную и отметь выдачу.</p>
+    <button type="button" class="secondary" onclick="loadPubgAdminOrders()">🔄 Обновить UC-заказы</button>
+    <div id="pubgAdminStatus" class="section-subtitle" style="margin-top:8px"></div>
+    <div id="pubgAdminOrders" style="display:grid;gap:10px;margin:12px 0"></div>
     <h3>📣 Объявление для покупателей</h3>
     <p class="section-subtitle">Например: «Ведутся технические работы». После публикации объявление увидят все посетители магазина.</p>
     <label for="announcementTitleInput" style="display:block;margin:10px 0 6px">Заголовок</label>
@@ -621,20 +758,14 @@
     <button type="button" class="secondary" onclick="loadShopProducts(true)">🔄 Загрузить сохранённые</button>
     <div id="shopProductsAdminStatus" class="section-subtitle" style="margin-top:10px"></div>
     <h3>💳 Способы оплаты</h3>
-    <p class="section-subtitle">Измени номера карт, ссылку СБП или временно отключи способ оплаты. Изменения сохраняются без редактирования кода.</p>
-    <label for="paymentSbpUrl" style="display:block;margin:10px 0 6px">Ссылка оплаты по СБП</label>
-    <input id="paymentSbpUrl" type="url" placeholder="https://..." style="width:100%;padding:12px;background:#0b0b18;color:#fff;border:1px solid #6e5426;margin-bottom:8px">
+    <p class="section-subtitle">Измени номера карт или временно отключи способ оплаты. Изменения сохраняются без редактирования кода.</p>
     <label for="paymentTbankCard" style="display:block;margin:10px 0 6px">Номер карты Т-Банка</label>
     <input id="paymentTbankCard" inputmode="numeric" maxlength="23" placeholder="Номер карты Т-Банка" style="width:100%;padding:12px;background:#0b0b18;color:#fff;border:1px solid #6e5426;margin-bottom:8px">
     <label for="paymentSberCard" style="display:block;margin:10px 0 6px">Номер карты Сбера</label>
     <input id="paymentSberCard" inputmode="numeric" maxlength="23" placeholder="Номер карты Сбера" style="width:100%;padding:12px;background:#0b0b18;color:#fff;border:1px solid #6e5426;margin-bottom:8px">
-    <label for="paymentPhone" style="display:block;margin:10px 0 6px">Оплата по номеру телефона</label>
-    <input id="paymentPhone" type="tel" inputmode="tel" maxlength="30" placeholder="+7 900 123-45-67" style="width:100%;padding:12px;background:#0b0b18;color:#fff;border:1px solid #6e5426;margin-bottom:8px">
-    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentSbpEnabled" type="checkbox" checked style="width:auto"> Включить оплату по СБП</label>
-    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentTbankEnabled" type="checkbox" checked style="width:auto"> Включить карту Т-Банка</label>
-    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentSberEnabled" type="checkbox" checked style="width:auto"> Включить карту Сбера</label>
-    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentPhoneEnabled" type="checkbox" style="width:auto"> Включить оплату по номеру телефона</label>
-    <button onclick="savePaymentMethods()">💾 Сохранить способы оплаты</button>
+    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentTbankEnabled" type="checkbox" style="width:auto"> Включить карту Т-Банка</label>
+    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentSberEnabled" type="checkbox" style="width:auto"> Включить карту Сбера</label>
+    <button id="savePaymentMethodsButton" onclick="savePaymentMethods()" disabled>💾 Сохранить способы оплаты</button>
     <button class="secondary" onclick="loadPaymentMethods(true)">🔄 Загрузить текущие настройки</button>
     <div id="paymentMethodsAdminStatus" class="section-subtitle" style="margin-top:10px"></div>
     <h3>📨 Посты в Telegram-боте</h3>
@@ -691,7 +822,7 @@
   <h2>⭐ Покупка Telegram Stars</h2>
   <div class="products" id="shopStarsProducts"><div class="section-subtitle">Загрузка пакетов Stars…</div></div>
   <h2>💎 Telegram Premium</h2>
-  <p class="section-subtitle">Выбери срок подписки. Скидка 3% уже учтена в цене. Оформление вручную после подтверждения оплаты.</p>
+  <p class="section-subtitle">Выбери срок подписки. Оплата в Telegram Stars; сумма в рублях указана для ориентира. Выдача вручную.</p>
   <div class="products" id="premiumProducts"><div class="section-subtitle">Загрузка тарифов…</div></div>
   <section class="premium-checkout" id="premiumCheckout" aria-live="polite">
     <h2>💎 Оформление Telegram Premium</h2>
@@ -700,16 +831,12 @@
     <label for="premiumRecipient" style="display:block;text-align:left;margin:14px 0 6px;color:#f2d78f">Username получателя в Telegram</label>
     <input id="premiumRecipient" autocomplete="off" placeholder="@username">
     <p style="font-size:12px;color:#aaa;line-height:1.5">После оформления заказ появится у владельца магазина. Подписка будет выдана вручную после подтверждения оплаты.</p>
-    <button id="premiumSubmit" onclick="createPremiumOrder()">📦 Создать заказ</button>
-    <div id="premiumResult" style="display:none;margin-top:14px">
-      <div class="orderline" id="premiumCreatedOrder"></div>
-      <button onclick="openPremiumPayment()">🏦 Перейти к оплате в Т-Банк</button>
-      <button class="secondary" onclick="premiumPaymentNotice()">✅ Я оплатил</button>
-    </div>
+    <button id="premiumStarsSubmit" onclick="payPremiumStars()" disabled>⭐ Оплатить Stars</button><div id="premiumStarsStatus" class="orderline" style="display:none"></div>
     <button class="secondary" onclick="cancelPremiumSelection()">❌ Отменить</button>
   </section>
-  <h2>🎁 Telegram-подарки за XTR</h2>
-  <p class="section-subtitle">Выбери подарок. Выдача подарков выполняется вручную после подтверждения оплаты.</p>
+  <h2>🎁 Telegram-подарки</h2>
+  <p class="section-subtitle">Выбери подарок. Оплата в Telegram Stars, рядом можно посмотреть ориентир в рублях. Выдача вручную.</p>
+  <div class="gift-view-switch" role="group" aria-label="Валюта отображения"><button type="button" id="giftViewStars" aria-pressed="true" onclick="setGiftCurrency('XTR')">⭐ Stars</button><button type="button" id="giftViewRub" aria-pressed="false" onclick="setGiftCurrency('RUB')">₽ Рубли</button></div>
   <div class="products" id="giftProducts"><div class="section-subtitle">Загрузка подарков…</div></div>
   <section class="gift-checkout" id="giftCheckout" aria-live="polite">
     <h2>🎁 Выбранный подарок</h2>
@@ -719,15 +846,11 @@
     <label for="giftRecipient" style="display:block;text-align:left;margin:14px 0 6px;color:#ddd6ff">Username получателя в Telegram</label>
     <input id="giftRecipient" autocomplete="off" placeholder="@username" style="width:100%;padding:13px;border-radius:10px;border:1px solid #6d4bc3;background:#0b0b18;color:#fff;font-size:15px">
     <p style="font-size:12px;color:#aaa;line-height:1.5">Оплата откроется в Telegram Stars (XTR). После успешной оплаты заказ появится у владельца; подарок отправляется вручную.</p>
-    <button onclick="addGiftToCart(selectedGift.name,selectedGift.price,selectedGift.stock)">🛒 Добавить в корзину</button><button id="payGiftButton" onclick="payForGift()">⭐ Оплатить через Telegram Stars</button><button type="button" onclick="createGiftCardOrder('tbank')">💳 Оплатить картой Т-Банка</button><button type="button" onclick="createGiftCardOrder('sber')">💚 Оплатить картой Сбера</button><div id="giftCardPaymentResult" style="display:none;margin-top:10px"><div class="orderline" id="giftCardOrderInfo"></div><div class="card-number-box"><span id="giftCardBankLabel">Номер карты</span><strong id="giftCardNumber"></strong></div><button type="button" onclick="copyGiftCardNumber()">📋 Скопировать номер карты</button><button type="button" id="giftCardPaidButton" onclick="reportGiftCardPayment()" style="margin-top:9px">✅ Оплатил</button><p id="giftCardPaymentHint" style="font-size:12px;color:#aaa;line-height:1.5">Переведи точную сумму в рублях, затем нажми «Оплатил». Заявка поступит администратору для проверки.</p></div>
+    <button onclick="addGiftToCart(selectedGift.name,selectedGift.price,selectedGift.stock)">🛒 Добавить в корзину</button><button id="payGiftButton" onclick="payForGift()">⭐ Оплатить через Telegram Stars</button>
     <button class="secondary" onclick="cancelGiftSelection()">❌ Отменить выбор</button>
     <button class="secondary" onclick="backToGifts()">⬅️ К подаркам</button>
   </section>
-  <section class="payment" id="payment" aria-live="polite"><h2>Выбери способ оплаты</h2><div style="padding:12px;margin:12px 0;border:1px solid #6e5426;border-radius:12px;background:#151322"><label for="starsRecipient" style="display:block;margin-bottom:7px;color:#f7d47a;font-size:13px;font-weight:600">Username получателя в Telegram</label><input id="starsRecipient" type="text" maxlength="33" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username" style="box-sizing:border-box;width:100%;padding:13px 14px;border-radius:12px;background:#0b0b18;color:#fff;border:1px solid #55456f;font-size:16px;outline:none" oninput="if(currentOrder)currentOrder.recipient=this.value.trim()"><div id="starsRecipientStatus" style="margin-top:6px;font-size:12px;color:#ff9a9a"></div></div><div style="padding:12px;margin:12px 0;border:1px solid #6e5426;border-radius:12px;background:#151322"><label for="promoCodeInput" style="display:block;margin-bottom:6px;color:#f7d47a">🏷️ Промокод</label><div style="display:flex;gap:8px"><input id="promoCodeInput" maxlength="32" placeholder="Введи промокод" style="flex:1;min-width:0;padding:10px;border-radius:8px;background:#0b0b18;color:#fff;border:1px solid #6e5426"><button type="button" onclick="applyPromoCode()" style="width:auto;white-space:nowrap">Применить</button></div><div id="promoCodeStatus" class="section-subtitle" style="margin-top:6px"></div></div><div class="payment-methods"><button type="button" id="sbpMethodButton" class="payment-method active" onclick="selectPaymentMethod('sbp')">🏦 Оплата по СБП</button><button type="button" id="cardMethodButton" class="payment-method" onclick="selectPaymentMethod('card')">💳 Карта Т-Банка</button><button type="button" id="sberMethodButton" class="payment-method" onclick="selectPaymentMethod('sber')">💚 Карта Сбера</button></div><div id="sbpPaymentDetails"><h2>Оплата по СБП</h2><div class="orderline" id="orderNumber"></div><div class="orderline" id="orderAmount"></div><button onclick="openBankPayment()">🏦 Перейти к оплате в Т-Банк</button><img alt="QR-код для перевода по СБП" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAjUAAAI1AQAAAAAGbjY1AAAHBklEQVR42u2dz6orSxWHv5XE0zk46IAgglw7cMWxT2BvcOTgwJ06UvAddJjejnwJwUe4CModdoY+xe2IE4WrnYGcbunk56CqOp3sJHsfPAM5exUhJL0rX3p3ZfGr9aeqTXyM1s/4OM05znGOc5zjHOc45z6nt7EBtgZkNgPYLuLzdsnjEnqzJcDpE2u/zs5xzo0mSerYSJLUoBbpSCnVUEr1XBpgrjoLXQRQiDy8GygkdRfns0ovGlhDc+2bK6C9/Id8vJzjnDucPooguWxt2s7AtF1Q9mYLyt42HcDjEkBtksK1X2fnvArOfqZtOCpbH6yCsmObqQZ6U0eaQT53PucRsxpYPOnT+ng553VzhmvzuhdxohUWRwrpcQlz1bBd8pgriJzcvpzjnBe0UZqyJFvfPs6QgfEtAcwOW+MnA/T2i47NBnhvRZOEThecp+Ro6TY+kVT0reugc5zzIZzHEJtcwd7UhAfsgrHN9biATLbkcRldOfbhEx4ncY5zntHBk2a9B/juH0H8IRw5UsOP/kM9UM2pMn72NXw5QfwyeH+XrSUESMHUzFUDITSadPda63y8nOOcOzq45JTXsxmF1CiFZw5mC0qpylT1VoVI5gozY+c66BznPMMZqBcH3s54O0summhg9Vv+CsAP4QehHzD8E+B7B97OWZ3Z18HKbxa8OfDmMIZO7QHy39jvJQ18X/rVEg5WdnD4jlr0lwVvBvLBx8s5n3S8xUB7I29DNAXsuMu0XQzAdjHQ2yk0k8cwi2FHv87Occ4znGpMw62S+xb+Vuss9VCdffr96eXoiZ3egKmBQhP3baxv6dh0xOKWFjXmfpxznHOzRfOqMpFLbUjZWTzazKPhlQOAOmJXiPEUHa/Wj91TXKhuJBl9vJzzyXLEipR4u9sqBJb8vePUTjs2HWM8E6CQGosVngrVnhO9jPPVXEkvXQed45ybnEw2xjNzUQwgW8Mui1PNsjdbQW8hT6+dkUs7s/JunOTq0e6qFHpc1Dmvm7McX9ktTm9jhs7MtJ1rO6M4WDnAwczMFpQtj7lsCdkxmipE19Gvs3Oc8wzH1rA3SBWe2xkcrJqrAuZ6NNPfLUxJbQW5yKWt2cPl+bTXvqiGhysmP2lup875v+SsrvxO40/6PL5xvgJhfRZvASnmE9SYFPy8UJfC2Xq9Kn2OSTTUx8s5zrnSUvAjE4XUpuBHeaQIS12TQZ26t4x5Pcoj5aV9tRfGnv72cBa0OVexxvXLOa+Cs/owwFk8U6qyZKQhmUAqpS4lDXEZ+ybYbBaLOKO1ejzTOc650UK2rV/GIMp+dgQrayHDKASw/WlSvX5J1o0xF+2NWArz5Hx0NuP16+wc5zzbqufnq5uJexfsUA0Uw2mRQpnmtdVkcUOc0boOOsc5d/3BPJlVi2qTgj84UIa9kzrI0yRTUmvBuJ7aVzfRwfX0XBdpi4nuiV62Pl7Occ6L7JTRGRTFuF4vVKDNVc9VZ6qySSlMC+D1Lc5xzgvsa9MGKbTT1izF15Nuk7yDOqKjGITzXAeXE31LoNvf3vp4OedVcLJYcWmrVB8NFIp5vbK3h7R5RJWJvcXsQ3HwfW6d45z7nLl+voL+Hf07sm/sAf79mT7/TJ9/GR21Oi1YADi8A+wf0vCnUPQ16mBaxBBMNRZRN6Zmfrb7Q4jbbMZZadha1+eZznHO3XnmZTtG82xIG1MPkKV9qzsmKXhfr+cc5zzLGUjhxzXwZxB8BcYDLOHXf4PfwTylHr6A/ivWQBEPTSQuLRICKI5xfyTpfD2RTsLqOugc57ww3pLWrUc3sLHTVLQcog5W2ekWDq6DznHOB3Ou3R6x6mKJZjWtzPzxVTsNeb/kDx7jkodmcguVkCissrN67NjP7dQ5zrmng3HzpPAI4taM9S1SPS58yFK2Pvf6Fue8Ck4nOtGFo6KB9cB6BrBesAYWKd8W++mqfrXTQ6N+DZSaFFtP/Lg4JXX7co5zbrRFFKVThGS3Pj0DzLU1mA/0S7LQ+zjLW9As/9fs9vmsnv9yS8/m4+Wc18IxSPedZMbDkTp06p4WnVzRQZ6IYNzHbFJKvelOSb3JYiLXQec4574fN73PbIx/lOlGsmH1etnGpN5Gx+jEhfrM8t59Znm6qujWPjCNj5dzXi/ngaSGF219Zqch79CillREnfJ69TzWyWwuILnHW5zjnA/npP1bioHtMhZ5hs0Ex0XratDO2F3ZH+l6e3JfziiIK9dB57x6zuKDObmsPNiaWGpd9mbZxGNM9ycC7LTqwcfLOZ8mZ8x3743dXI3MZuyWEEzDrEr9qkxqID+yN4qX3Q9oIl71pb9nU4CPl3OcczveMn0PIU55jCthpUk8c9zWLIQ03Y9zjnNuN9NHwfR+nZ3jHOc4xznO+d/bfwHrkTqKA4s8wgAAAABJRU5ErkJggg=="><p>Отсканируй QR-код в банковском приложении и переведи указанную сумму. После перевода нажми «Я оплатил».</p><button onclick="markPaid()">Я оплатил</button><button class="secondary" onclick="closePayment()">Вернуться в каталог</button><p id="paymentStatus" class="orderline">Статус: ожидает подтверждения</p><p style="font-size:12px;color:#aaa">Оплата проверяется вручную. Нажатие кнопки не подтверждает поступление денег.</p></div><div id="cardPaymentDetails" style="display:none"><h2 id="cardPaymentTitle">💳 Перевод на карту Т-Банка</h2><div class="orderline" id="cardOrderNumber"></div><div class="orderline" id="cardOrderAmount"></div><div class="card-number-box"><span id="cardBankLabel">Номер карты Т-Банка</span><strong id="bankCardNumber">4377 7237 8706 3571</strong></div><button type="button" onclick="copyBankCardNumber()">📋 Скопировать номер карты</button><p style="color:#b9b7cf;font-size:13px;text-align:left">Переведи точную сумму заказа на указанную карту. После перевода нажми «Я оплатил» — оплата будет проверена вручную.</p><button onclick="markPaid()">Я оплатил</button><button class="secondary" onclick="closePayment()">Вернуться в каталог</button><p id="cardPaymentStatus" class="orderline">Статус: ожидает подтверждения</p><p style="font-size:12px;color:#aaa">Нажатие кнопки не подтверждает поступление денег.</p></div><div id="sberPaymentDetails" style="display:none"><h2>💚 Перевод на карту Сбера</h2><div class="orderline" id="sberOrderNumber"></div><div class="orderline" id="sberOrderAmount"></div><div class="card-number-box"><span>Номер карты Сбера</span><strong id="sberCardNumber">4817 7602 4879 4533</strong></div><button type="button" onclick="copySberCardNumber()">📋 Скопировать номер карты</button><p style="color:#b9b7cf;font-size:13px;text-align:left">Переведи точную сумму заказа на указанную карту. После перевода нажми «Я оплатил» — оплата будет проверена вручную.</p><button onclick="markPaid()">Я оплатил</button><button class="secondary" onclick="closePayment()">Вернуться в каталог</button><p id="sberPaymentStatus" class="orderline">Статус: ожидает подтверждения</p><p style="font-size:12px;color:#aaa">Нажатие кнопки не подтверждает поступление денег.</p></div></section>
-  <div class="notice">
-    💎 Выбери подходящий пакет Stars.<br>
-    Оформление и оплата пока находятся в разработке.
-  </div>
+  <section class="payment" id="payment" aria-live="polite"><h2>Выбери способ оплаты</h2><div style="padding:12px;margin:12px 0;border:1px solid #6e5426;border-radius:12px;background:#151322"><label for="starsRecipient" style="display:block;margin-bottom:7px;color:#f7d47a;font-size:13px;font-weight:600">Username получателя в Telegram</label><input id="starsRecipient" type="text" maxlength="33" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username" style="box-sizing:border-box;width:100%;padding:13px 14px;border-radius:12px;background:#0b0b18;color:#fff;border:1px solid #55456f;font-size:16px;outline:none" oninput="if(currentOrder)currentOrder.recipient=this.value.trim()"><div id="starsRecipientStatus" style="margin-top:6px;font-size:12px;color:#ff9a9a"></div></div><div style="padding:12px;margin:12px 0;border:1px solid #6e5426;border-radius:12px;background:#151322"><label for="promoCodeInput" style="display:block;margin-bottom:6px;color:#f7d47a">🏷️ Промокод</label><div style="display:flex;gap:8px"><input id="promoCodeInput" maxlength="32" placeholder="Введи промокод" style="flex:1;min-width:0;padding:10px;border-radius:8px;background:#0b0b18;color:#fff;border:1px solid #6e5426"><button type="button" onclick="applyPromoCode()" style="width:auto;white-space:nowrap">Применить</button></div><div id="promoCodeStatus" class="section-subtitle" style="margin-top:6px"></div></div><div class="payment-methods"><button type="button" id="cardMethodButton" style="display:none" class="payment-method active" onclick="selectPaymentMethod('card')">💳 Карта Т-Банка</button><button type="button" id="sberMethodButton" style="display:none" class="payment-method" onclick="selectPaymentMethod('sber')">💚 Карта Сбера</button></div><p id="paymentMethodsNotice" class="section-subtitle"></p><button id="paymentCloseFallback" class="secondary" onclick="closePayment()">Вернуться в каталог</button><div id="cardPaymentDetails" style="display:none"><h2 id="cardPaymentTitle">💳 Перевод на карту Т-Банка</h2><div class="orderline" id="cardOrderNumber"></div><div class="orderline" id="cardOrderAmount"></div><div class="card-number-box"><span id="cardBankLabel">Номер карты Т-Банка</span><strong id="bankCardNumber"></strong></div><button type="button" onclick="copyBankCardNumber()">📋 Скопировать номер карты</button><p style="color:#b9b7cf;font-size:13px;text-align:left">Переведи точную сумму заказа на указанную карту. После перевода нажми «Я оплатил» — оплата будет проверена вручную.</p><button onclick="markPaid()">Я оплатил</button><button class="secondary" onclick="closePayment()">Вернуться в каталог</button><p id="cardPaymentStatus" class="orderline">Статус: ожидает подтверждения</p><p style="font-size:12px;color:#aaa">Нажатие кнопки не подтверждает поступление денег.</p></div><div id="sberPaymentDetails" style="display:none"><h2>💚 Перевод на карту Сбера</h2><div class="orderline" id="sberOrderNumber"></div><div class="orderline" id="sberOrderAmount"></div><div class="card-number-box"><span>Номер карты Сбера</span><strong id="sberCardNumber"></strong></div><button type="button" onclick="copySberCardNumber()">📋 Скопировать номер карты</button><p style="color:#b9b7cf;font-size:13px;text-align:left">Переведи точную сумму заказа на указанную карту. После перевода нажми «Я оплатил» — оплата будет проверена вручную.</p><button onclick="markPaid()">Я оплатил</button><button class="secondary" onclick="closePayment()">Вернуться в каталог</button><p id="sberPaymentStatus" class="orderline">Статус: ожидает подтверждения</p><p style="font-size:12px;color:#aaa">Нажатие кнопки не подтверждает поступление денег.</p></div></section>
   </div>
   <section class="contacts-section" id="contactsSection" aria-labelledby="contactsTitle">
     <div class="contacts-heading">
@@ -744,24 +867,19 @@
         <span class="contact-copy"><span class="contact-name">Telegram</span><span class="contact-handle">@saskofff</span></span>
         <span class="contact-arrow" aria-hidden="true">›</span>
       </a>
-      <a class="contact-link" href="https://www.instagram.com/tema.kuzm" target="_blank" rel="noopener noreferrer" aria-label="Открыть Instagram">
-        <span class="contact-icon" aria-hidden="true">📸</span>
-        <span class="contact-copy"><span class="contact-name">Instagram</span><span class="contact-handle">@tema.kuzm</span></span>
-        <span class="contact-arrow" aria-hidden="true">›</span>
-      </a>
       <a class="contact-link" href="https://www.tiktok.com/@kuzya22rus" target="_blank" rel="noopener noreferrer" aria-label="Открыть TikTok">
         <span class="contact-icon" aria-hidden="true">♪</span>
         <span class="contact-copy"><span class="contact-name">TikTok</span><span class="contact-handle">@kuzya22rus</span></span>
         <span class="contact-arrow" aria-hidden="true">›</span>
       </a>
-      <a class="contact-link" href="https://vk.ru/artem.kuzm" target="_blank" rel="noopener noreferrer" aria-label="Открыть ВКонтакте">
-        <span class="contact-icon" aria-hidden="true" style="font-size:13px;background:#244b91">VK</span>
-        <span class="contact-copy"><span class="contact-name">ВКонтакте</span><span class="contact-handle">artem.kuzm</span></span>
-        <span class="contact-arrow" aria-hidden="true">›</span>
-      </a>
       <a class="contact-link" href="https://t.me/kuzgram" target="_blank" rel="noopener noreferrer" aria-label="Открыть другие соцсети в Telegram">
         <span class="contact-icon" aria-hidden="true">💫</span>
         <span class="contact-copy"><span class="contact-name">Другие соцсети</span><span class="contact-handle">Kuzgram</span></span>
+        <span class="contact-arrow" aria-hidden="true">›</span>
+      </a>
+      <a class="contact-link vpn-link" id="kuzyaVpnContact" href="https://t.me/kuzyavpn_app" target="_blank" rel="noopener noreferrer" aria-label="Открыть KUZYA VPN в Telegram">
+        <span class="contact-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.1 8.3-8 10-4.9-1.7-8-5-8-10V6l8-3Z"/><path d="m8.7 12.1 2.2 2.2 4.5-4.5"/></svg></span>
+        <span class="contact-copy"><span class="contact-name">KUZYA VPN</span><span class="contact-handle">Открыть VPN-бота</span></span>
         <span class="contact-arrow" aria-hidden="true">›</span>
       </a>
       <a class="contact-link support-link" href="https://t.me/KuzyaShopUC_bot" target="_blank" rel="noopener noreferrer" aria-label="Открыть отдельную ссылку поддержки">
@@ -770,7 +888,7 @@
         <span class="contact-arrow" aria-hidden="true">›</span>
       </a>
     </div>
-    <p class="contacts-note">Переход по кнопке откроет выбранную соцсеть или поддержку.</p>
+    <p class="contacts-note">Переход по кнопке откроет выбранную соцсеть, VPN-бота или поддержку.</p>
   </section>
   <div class="footer">KUZYA STARS SHOP · Telegram Mini App</div>
   <script>
@@ -779,6 +897,11 @@
       tg.ready();
       tg.expand();
     }
+    document.getElementById("kuzyaVpnContact")?.addEventListener("click",event=>{
+      if(typeof tg?.openTelegramLink==="function"){
+        try{tg.openTelegramLink(event.currentTarget.href);event.preventDefault();}catch(e){/* Standard link remains available. */}
+      }
+    });
     window.addEventListener("load",()=>{renderCart();renderProfile();});
     const API_BASE = "https://kuzya-stars-render-test.onrender.com";
     const ANALYTICS_API_BASE = API_BASE;
@@ -786,17 +909,164 @@
     let invoiceBusy = false;
     let giftCart = JSON.parse(localStorage.getItem("kuzyaGiftCart") || "[]");
     function saveCart(){localStorage.setItem("kuzyaGiftCart",JSON.stringify(giftCart));renderCart();}
-    let steamPaymentMethod = "sbp";
+    let steamPaymentMethod = "card";
     let steamCurrentOrderId = null;
+    let servicePricing = null;
+    let servicePricingLoading = null;
+    let pubgCheckoutBusy=false,pubgAttempt=null,pubgPollTimer=null;
+    function selectedRegularPubg(){
+      const opt=document.querySelector('#pubgPriceGrid input[name="pubg-uc-package"]:checked');
+      if(!opt||!servicePricing)return null;
+      return servicePricing.pubg_uc.find(p=>p.quantity===Number(opt.value))||null;
+    }
+    function syncPubgCheckout(){
+      const p=selectedRegularPubg(), form=document.getElementById("pubgCheckoutForm"),pay=document.getElementById("pubgPayButton"),note=document.getElementById("pubgPurchaseNote");
+      form.hidden=!p;
+      if(!p){note.textContent=document.querySelector('#pubgBonusGrid input:checked')?"Для акции используй кнопку оформления в личку.":"Выбери обычный пакет, чтобы оформить заказ.";return;}
+      const enabled=servicePricing?.pubg_checkout_enabled===true&&Number.isInteger(p.price_xtr)&&p.price_xtr>0;
+      note.textContent=Number.isInteger(p.price_xtr)&&p.price_xtr>0?"К оплате: "+p.price_xtr.toLocaleString("ru-RU")+" ⭐. "+(enabled?"Выдача вручную.":"Приём платежей пока не включён."):"Оплата этого пакета пока недоступна.";
+      pay.disabled=!enabled||pubgCheckoutBusy;
+      pay.textContent=enabled?"⭐ Оплатить "+p.price_xtr.toLocaleString("ru-RU")+" Stars":"⭐ Оплата пока недоступна";
+    }
+    async function payPubgUc(){
+      if(pubgCheckoutBusy)return;
+      const p=selectedRegularPubg(), player=document.getElementById("pubgPlayerId").value.trim(),status=document.getElementById("pubgCheckoutStatus");
+      if(!tg?.initData||typeof tg.openInvoice!=="function"){status.textContent="Открой Mini App внутри Telegram.";return;}
+      if(!p||servicePricing?.pubg_checkout_enabled!==true||!p.price_xtr){status.textContent="Оплата пока недоступна.";return;}
+      if(!/^[0-9]{5,20}$/.test(player)){status.textContent="Введи числовой Player ID из своего профиля.";return;}
+      const key=p.quantity+":"+player+":"+p.price_xtr;
+      if(!pubgAttempt||pubgAttempt.key!==key){pubgAttempt={key,id:crypto.randomUUID?.()||("uc-"+Date.now()+"-"+Math.random().toString(36).slice(2))};}
+      pubgCheckoutBusy=true;syncPubgCheckout();status.textContent="Создаём счёт Telegram Stars…";
+      try{
+        const res=await fetch(API_BASE+"/api/pubg/invoice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,quantity:p.quantity,player_id:player,request_id:pubgAttempt.id})});
+        const data=await res.json();if(!res.ok){if(res.status===502)pubgAttempt=null;throw new Error(data.detail||"Не удалось создать счёт");}
+        tg.openInvoice(data.invoice_url,result=>{
+          pubgCheckoutBusy=false;syncPubgCheckout();
+          if(result==="paid"||result==="pending"){
+            status.textContent="UC-заказ №"+data.order_id+" · Ожидаем подтверждение Telegram.";
+            pubgCheckoutBusy=true;syncPubgCheckout();pollPubgOrder(data.order_id);loadMyPubgOrders();
+          }else if(result==="cancelled"){status.textContent="Оплата отменена. Можно повторить.";pubgAttempt=null;}
+          else{status.textContent="Оплата не завершена. Проверь личный кабинет.";pubgAttempt=null;}
+        });
+      }catch(e){pubgCheckoutBusy=false;syncPubgCheckout();status.textContent=e.message||"Не удалось открыть счёт.";}
+    }
+    function pollPubgOrder(id){
+      clearInterval(pubgPollTimer);
+      const started=Date.now();
+      const poll=async()=>{
+        if(Date.now()-started>120000){
+          clearInterval(pubgPollTimer);pubgCheckoutBusy=false;syncPubgCheckout();
+          document.getElementById("pubgCheckoutStatus").textContent="UC-заказ №"+id+" · статус доступен в личном кабинете.";
+          return;
+        }
+        try{
+          const res=await fetch(API_BASE+"/api/pubg/status/"+encodeURIComponent(id)+"?initData="+encodeURIComponent(tg.initData),{cache:"no-store"});
+          const data=await res.json();if(!res.ok)return;
+          document.getElementById("pubgCheckoutStatus").textContent="UC-заказ №"+id+" · "+data.status;
+          if(["paid","delivered","void"].includes(data.state)){
+            clearInterval(pubgPollTimer);pubgCheckoutBusy=false;pubgAttempt=null;syncPubgCheckout();
+            loadMyPubgOrders();
+          }
+        }catch(e){}
+      };
+      pubgPollTimer=setInterval(poll,4000);poll();
+    }
+    async function loadMyPubgOrders(){
+      const host=document.getElementById("pubgMyOrders");
+      if(!tg?.initData){host.style.display="none";return;}
+      try{
+        const r=await fetch(API_BASE+"/api/pubg/my-orders?initData="+encodeURIComponent(tg.initData),{cache:"no-store"});
+        const d=await r.json();if(!r.ok||!d.orders.length){host.style.display="none";return;}
+        host.style.display="block";host.innerHTML="<h3>🎮 Мои UC-заказы</h3>"+d.orders.map(o=>'<div class="cart-row"><div><b>UC-заказ №'+Number(o.id)+'</b><br>'+Number(o.quantity)+' UC · '+Number(o.amount_xtr)+' ⭐<br>Player ID: '+escapeHtml(o.player_id)+'<br>'+escapeHtml(o.status)+'</div></div>').join("");
+      }catch(e){host.style.display="none";}
+    }
+    async function loadPubgAdminOrders(){
+      const status=document.getElementById("pubgAdminStatus"),host=document.getElementById("pubgAdminOrders");
+      if(!tg?.initData)return;
+      status.textContent="Загружаю UC-заказы…";
+      try{
+        const r=await fetch(API_BASE+"/api/admin/pubg/orders?initData="+encodeURIComponent(tg.initData),{cache:"no-store"});
+        const d=await r.json();if(!r.ok)throw new Error(d.detail||"Не удалось загрузить заказы");
+        status.textContent="Всего: "+d.orders.length+" · к выдаче: "+d.orders.filter(x=>x.state==="paid").length;
+        host.innerHTML=d.orders.map(o=>'<div style="padding:13px;border:1px solid #6e5426;border-radius:13px;background:#151322"><b>UC-заказ №'+Number(o.id)+'</b><br>Покупатель: '+escapeHtml(o.username||o.buyer_id)+' · ID '+escapeHtml(o.buyer_id)+'<br>Player ID: <code>'+escapeHtml(o.player_id)+'</code><br>'+Number(o.quantity)+' UC · '+Number(o.amount_xtr)+' ⭐<br>Статус: '+escapeHtml(o.status)+(o.state==="paid"?'<button type="button" class="secondary" onclick="markPubgDelivered('+Number(o.id)+')">✅ UC выданы</button>':'')+'</div>').join("")||"UC-заказов пока нет.";
+      }catch(e){status.textContent=e.message||"Не удалось загрузить UC-заказы.";}
+    }
+    async function markPubgDelivered(id){
+      if(!confirm("Подтверждаешь, что UC уже зачислены на указанный Player ID?"))return;
+      try{
+        const r=await fetch(API_BASE+"/api/admin/pubg/delivered",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,order_id:id})});
+        const d=await r.json();if(!r.ok)throw new Error(d.detail||"Не удалось отметить выдачу");
+        loadPubgAdminOrders();
+      }catch(e){alert(e.message||"Ошибка.");}
+    }
+    async function loadServicePricing(){
+      if(servicePricingLoading) return servicePricingLoading;
+      servicePricingLoading = (async()=>{
+        try {
+          const resp=await fetch(API_BASE+"/api/service-pricing",{cache:"no-store"});
+          if(!resp.ok) throw new Error("Цены временно недоступны.");
+          const data=await resp.json();
+          if(!Array.isArray(data.pubg_uc)||!data.steam) throw new Error("Цены временно недоступны.");
+          const grid=document.getElementById("pubgPriceGrid"), bonusGrid=document.getElementById("pubgBonusGrid"), bonusSection=document.getElementById("pubgBonusSection");
+          const selected=document.querySelector('#pubgUcCatalog input[name="pubg-uc-package"]:checked')?.value;
+          document.getElementById("pubgUcSelected").textContent="Пакет не выбран";
+          const renderPacks=(target,packs,isBonus)=>{
+            if(!target)return;
+            target.replaceChildren();
+            for(const p of packs){
+              const label=document.createElement("label");label.className="pubg-pack";
+              const input=document.createElement("input");input.type="radio";input.name="pubg-uc-package";input.value=(isBonus?"bonus:":"")+String(p.quantity);
+              const quantity=p.quantity.toLocaleString("ru-RU"),price=p.price_rub.toLocaleString("ru-RU");
+              const max=Number.isInteger(p.possible_max_uc)&&p.possible_max_uc>p.quantity?p.possible_max_uc.toLocaleString("ru-RU"):null;
+              const xtr=!isBonus&&Number.isInteger(p.price_xtr)&&p.price_xtr>0?p.price_xtr.toLocaleString("ru-RU"):null;
+              input.dataset.pubgUc=String(p.quantity);input.dataset.priceRub=String(p.price_rub);input.dataset.label=(isBonus?"Акция: ":"")+quantity+" UC — "+(xtr?xtr+" ⭐ (≈ "+price+" ₽)":price+" ₽")+(isBonus&&max?" · возможно до "+max+" UC":"");
+              const span=document.createElement("span");span.append(document.createTextNode(quantity+" UC "));
+              const strong=document.createElement("b");strong.textContent=xtr?"⭐ "+xtr:price+" ₽";span.append(strong);
+              if(xtr){const extra=document.createElement("small");extra.textContent="≈ "+price+" ₽";span.append(extra);}
+              if(isBonus&&max){const extra=document.createElement("small");extra.textContent="Возможно до "+max+" UC";span.append(extra);}
+              label.append(input,span);target.append(label);
+              if(input.value===selected){input.checked=true;document.getElementById("pubgUcSelected").textContent=input.dataset.label;}
+            }
+          };
+          const bonusPacks=Array.isArray(data.pubg_bonus_uc)?data.pubg_bonus_uc:[];
+          renderPacks(bonusGrid,bonusPacks,true);
+          bonusSection.hidden=bonusPacks.length===0;
+          renderPacks(grid,data.pubg_uc,false);
+          syncPubgBonusContact();
+          servicePricing=data;
+          syncPubgCheckout();
+          const amount=document.getElementById("steamAmountInput"),s=data.steam;
+          amount.min=s.min_rub;amount.max=s.max_rub;amount.disabled=false;
+          if(!amount.value || Number(amount.value)<s.min_rub || Number(amount.value)>s.max_rub)amount.value=s.min_rub;
+          document.getElementById("steamPricingDescription").textContent="Укажи логин Steam (не имя профиля и не пароль), сумму и способ оплаты. Минимум "+s.min_rub.toLocaleString("ru-RU")+" ₽. Наценка магазина — "+s.markup_percent+"%.";
+          document.getElementById("steamCreateOrderButton").disabled=false;
+          updateSteamTotal();
+        } catch(e) {
+          servicePricing=null;
+          document.getElementById("pubgBonusSection").hidden=true;
+          document.getElementById("pubgBonusGrid").replaceChildren();
+          syncPubgBonusContact();
+          document.getElementById("pubgUcSelected").textContent="Пакет не выбран";
+          const grid=document.getElementById("pubgPriceGrid");grid.replaceChildren();
+          const msg=document.createElement("p");msg.className="pubg-note";msg.textContent="Цены временно недоступны. Открой раздел заново.";grid.append(msg);
+          syncPubgCheckout();
+          document.getElementById("steamAmountInput").disabled=true;
+          document.getElementById("steamCreateOrderButton").disabled=true;
+          document.getElementById("steamTotalPreview").textContent="Цены временно недоступны. Открой раздел заново.";
+        } finally { servicePricingLoading=null; }
+      })();
+      return servicePricingLoading;
+    }
     function updateSteamTotal(){
-      const amount=Number(document.getElementById("steamAmountInput")?.value||0);
-      const total=amount>=100?Math.ceil(amount*1.05):0;
-      document.getElementById("steamTotalPreview").textContent=total?"К оплате: "+total.toLocaleString("ru-RU")+" ₽ (наценка 5%)":"Минимальная сумма — 100 ₽";
+      const preview=document.getElementById("steamTotalPreview");
+      if(!servicePricing){preview.textContent="Загрузка актуальной цены…";return;}
+      const amount=Number(document.getElementById("steamAmountInput")?.value||0),s=servicePricing.steam;
+      const total=Number.isInteger(amount)&&amount>=s.min_rub&&amount<=s.max_rub?Math.ceil(amount*(100+s.markup_percent)/100):0;
+      preview.textContent=total?"К оплате: "+total.toLocaleString("ru-RU")+" ₽ (наценка "+s.markup_percent+"%)":"Сумма от "+s.min_rub.toLocaleString("ru-RU")+" до "+s.max_rub.toLocaleString("ru-RU")+" ₽";
     }
     function selectSteamPayment(method){
-      steamPaymentMethod=method;
-      document.getElementById("steamSbpButton").classList.toggle("active",method==="sbp");
-      document.getElementById("steamCardButton").classList.toggle("active",method==="card");
+      steamPaymentMethod="card";
+      document.getElementById("steamCardButton").classList.add("active");
     }
     async function createSteamOrder(){
       const status=document.getElementById("steamOrderStatus");
@@ -808,7 +1078,8 @@
       steamCurrentOrderId=null;
       if(!tg?.initData){status.textContent="Открой Mini App внутри Telegram, чтобы оформить заказ.";return;}
       if(login.length<2||login.length>64||/\s/.test(login)){status.textContent="Проверь логин Steam: 2–64 символа, без пробелов.";return;}
-      if(!Number.isInteger(amount)||amount<100||amount>10000){status.textContent="Сумма должна быть от 100 до 10 000 ₽.";return;}
+      const pricing=servicePricing?.steam;if(!pricing){status.textContent="Цены ещё не загрузились.";return;}
+      if(!Number.isInteger(amount)||amount<pricing.min_rub||amount>pricing.max_rub){status.textContent="Сумма вне доступного диапазона.";return;}
       status.textContent="Создаю заказ…";
       try{
         const response=await fetch(API_BASE+"/api/steam/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,steam_login:login,amount_rub:amount,payment_method:steamPaymentMethod})});
@@ -818,11 +1089,7 @@
         status.textContent="✅ Заказ №"+data.order_id+" создан. Переведи точную сумму и сообщи об оплате в поддержку. Оплата проверяется вручную.";
         const p=data.payment||{};
         let html='<div class="orderline"><b>Заказ №'+data.order_id+'</b><br>Логин Steam: '+escapeHtml(login)+'<br>Пополнение: '+amount.toLocaleString("ru-RU")+' ₽<br><b>К оплате: '+data.total_rub.toLocaleString("ru-RU")+' ₽</b></div>';
-        if(steamPaymentMethod==="sbp"){
-          html+='<div class="orderline">СБП<br>'+(p.sbp_url?'<a href="'+escapeHtml(p.sbp_url)+'" target="_blank" rel="noopener" style="color:#f4cc67">Перейти к оплате</a>':'Ссылка СБП не настроена.')+'</div>';
-        }else{
           html+='<div class="orderline">Реквизиты для перевода<br>'+(p.tbank_enabled&&p.tbank_card?'Т-Банк: <b>'+escapeHtml(p.tbank_card)+'</b><br>':'')+(p.sber_enabled&&p.sber_card?'Сбер: <b>'+escapeHtml(p.sber_card)+'</b>':'')+(!(p.tbank_enabled&&p.tbank_card)&&!(p.sber_enabled&&p.sber_card)?'Реквизиты карт не настроены.':'')+'</div>';
-        }
         html+='<p class="section-subtitle">После перевода нажми кнопку «Оплатил» ниже. Пароль Steam и код Steam Guard не нужны.</p>';
         details.innerHTML=html;details.style.display="block";
       }catch(e){status.textContent=e.message||"Ошибка создания заказа.";}
@@ -851,12 +1118,12 @@
         status.textContent="Всего заказов: "+orders.length+" · заявок об оплате: "+reported;
         host.innerHTML=orders.length?orders.map(o=>{
           const when=o.created_at?new Date(o.created_at+"Z").toLocaleString():"";
-          const actions=[["Оплачен","Оплачен"],["Заказ выдан","Заказ выдан"],["Отменен","Отменён"],["Выполнен","Выполнен"]];
+          const actions=o.currency==="XTR"?(o.status==="Ожидает оплаты"?[["Отменен","Отменён"]]:[["Заказ выдан","Заказ выдан"],["Выполнен","Выполнен"]]):[["Оплачен","Оплачен"],["Заказ выдан","Заказ выдан"],["Отменен","Отменён"],["Выполнен","Выполнен"]];
           return '<div style="padding:13px;border:1px solid '+(o.status==="Покупатель сообщил об оплате"?"#d7a93b":"#6e5426")+';border-radius:13px;background:#151322">'+
             '<b>💎 Premium-заказ #'+o.id+'</b><br>'+
             'Покупатель: '+(o.username?"@"+escapeHtml(o.username):"без username")+' · ID '+o.user_id+'<br>'+
             'Получатель: <b>@'+escapeHtml(o.recipient)+'</b><br>'+
-            'Подписка: <b>'+Number(o.months)+' месяцев</b> · Сумма: <b>'+Number(o.price).toLocaleString("ru-RU")+' ₽</b><br>'+
+            'Подписка: <b>'+Number(o.months)+' месяцев</b> · Сумма: <b>'+Number(o.price).toLocaleString("ru-RU")+' '+(o.currency==="XTR"?"⭐":"₽")+'</b><br>'+
             'Статус: <b>'+escapeHtml(o.status)+'</b><br><small>'+escapeHtml(when)+'</small>'+
             '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px">'+
             actions.map(([label,st])=>'<button type="button" class="secondary" '+(st===o.status?'disabled style="opacity:.5"':'')+' onclick="setPremiumOrderStatus('+o.id+',\''+st+'\')">'+label+'</button>').join("")+
@@ -872,6 +1139,7 @@
         await loadPremiumAdminOrders();
       }catch(e){status.textContent=e.message||"Ошибка обновления статуса.";}
     }
+
 
     async function loadStarsAdminOrders(){
       const host=document.getElementById("starsAdminOrders"),status=document.getElementById("starsAdminStatus");
@@ -940,10 +1208,11 @@
       document.getElementById("profilePanel").style.display=tab==="profile"?"block":"none";
       document.getElementById("adminPanel").style.display=tab==="admin"?"block":"none";
       document.getElementById("analyticsPanel").style.display=tab==="analytics"?"block":"none";
-      if(tab==="profile") renderProfile();
+      if(tab==="profile"){renderProfile();loadMyVpnOrders();loadMyPubgOrders();}
       if(tab==="cart") renderCart();
-      if(tab==="admin"){loadAdminDashboard();loadStarsAdminOrders();loadPremiumAdminOrders();loadSteamAdminOrders();}
+      if(tab==="admin"){loadAdminDashboard();loadStarsAdminOrders();loadPremiumAdminOrders();loadSteamAdminOrders();loadPubgAdminOrders();}
       if(tab==="analytics") loadAnalytics();
+      if(tab==="services"||tab==="steam") loadServicePricing();
       window.scrollTo({top:0,behavior:"smooth"});
     }
 
@@ -1412,84 +1681,9 @@
       document.getElementById("payGiftButton").textContent = "⭐ Оплатить через Telegram Stars";
       document.getElementById("giftOrderName").textContent = "Подарок: " + name;
       document.getElementById("giftOrderPrice").textContent = "Цена: " + price + " XTR";
-      document.getElementById("giftOrderStock").textContent = "Доступно по настройкам магазина: " + stock + " шт.";
+      document.getElementById("giftOrderStock").textContent = "Выдача вручную после оплаты.";
       document.getElementById("giftCheckout").style.display = "block";
       document.getElementById("giftCheckout").scrollIntoView({behavior:"smooth", block:"start"});
-    }
-    async function createGiftCardOrder(bank) {
-      if (!selectedGift) { alert("Сначала выбери подарок."); return; }
-      if (!tg?.initData) { alert("Открой магазин внутри Telegram."); return; }
-      const recipient=document.getElementById("giftRecipient").value.trim();
-      if (!/^@?[A-Za-z0-9_]{5,32}$/.test(recipient)) { alert("Введи корректный Telegram username получателя."); return; }
-      const result=document.getElementById("giftCardPaymentResult");
-      result.style.display="block";
-      document.getElementById("giftCardOrderInfo").textContent="Создаём заказ и загружаем реквизиты…";
-      try {
-        const response=await fetch(API_BASE+"/api/gifts/card-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,gift_name:selectedGift.name,recipient,bank})});
-        const data=await response.json();
-        if(!response.ok) throw new Error(data.detail||"Не удалось создать заказ");
-        const number=data.card_number||"";
-        if(!number) throw new Error("Номер карты не получен с сервера. Проверь настройки способов оплаты.");
-        document.getElementById("giftCardBankLabel").textContent="Номер карты "+(data.bank_label||(bank==="sber"?"Сбера":"Т-Банка"));
-        document.getElementById("giftCardNumber").textContent=formatCardNumber(number);
-        document.getElementById("giftCardOrderInfo").textContent="Заказ №"+data.order_id+" · "+selectedGift.name+" · "+data.price_rub+" ₽ · ожидает оплаты";
-        result.dataset.cardNumber=number;
-        result.dataset.orderId=String(data.order_id);
-        result.dataset.giftName=selectedGift.name;
-        result.dataset.recipient=recipient;
-        result.dataset.priceRub=String(data.price_rub);
-        result.dataset.bank=bank;
-        const paidButton=document.getElementById("giftCardPaidButton");
-        paidButton.disabled=false;
-        paidButton.textContent="✅ Оплатил";
-        paidButton.style.opacity="1";
-        document.getElementById("giftCardPaymentHint").textContent="Переведи точную сумму в рублях, затем нажми «Оплатил». Заявка поступит администратору для проверки.";
-        startCustomerOrderStatusPolling("gifts",data.order_id);
-        result.scrollIntoView({behavior:"smooth",block:"nearest"});
-      } catch(e) {
-        document.getElementById("giftCardOrderInfo").textContent=e.message||"Ошибка создания заказа";
-      }
-    }
-    async function reportGiftCardPayment() {
-      const result=document.getElementById("giftCardPaymentResult");
-      const orderId=Number(result.dataset.orderId||0);
-      const button=document.getElementById("giftCardPaidButton");
-      const hint=document.getElementById("giftCardPaymentHint");
-      if(!orderId||!tg?.initData){hint.textContent="Не найден заказ. Создай заказ заново.";return;}
-      if(button.disabled)return;
-      button.disabled=true;
-      button.textContent="Отправляем заявку…";
-      try{
-        const response=await fetch(API_BASE+"/api/gifts/card-payment-reported",{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({
-            initData:tg.initData,order_id:orderId,
-            gift_name:result.dataset.giftName||"",
-            recipient:result.dataset.recipient||"",
-            price_rub:Number(result.dataset.priceRub||0),
-            bank:result.dataset.bank||""
-          })
-        });
-        const data=await response.json();
-        if(!response.ok)throw new Error(data.detail||"Не удалось отправить заявку.");
-        if(data.order_id){
-          result.dataset.orderId=String(data.order_id);
-          document.getElementById("giftCardOrderInfo").textContent="Заказ №"+data.order_id+" · "+(result.dataset.giftName||"подарок")+" · "+Number(result.dataset.priceRub).toLocaleString("ru-RU")+" ₽ · ожидает подтверждения";
-        }
-        button.textContent="⏳ Ожидайте подтверждение";
-        hint.textContent="Заявка принята. Администратор проверит поступление денег и подтвердит оплату.";
-        hint.style.color="#e8c96b";
-        startCustomerOrderStatusPolling("gifts",data.order_id);
-      }catch(error){
-        button.disabled=false;
-        button.textContent="✅ Оплатил";
-        hint.textContent=error.message||"Ошибка отправки заявки. Попробуй ещё раз.";
-        hint.style.color="#ff9a9a";
-      }
-    }
-    async function copyGiftCardNumber() {
-      const number=document.getElementById("giftCardPaymentResult").dataset.cardNumber||"";
-      await copyCardNumber(number,formatCardNumber(number),document.getElementById("giftCardBankLabel").textContent.includes("Сбера")?"Сбера":"Т-Банка");
     }
     async function payForGift() {
       if (invoiceBusy) return;
@@ -1563,91 +1757,43 @@
     let selectedPremium = null;
     let premiumOrder = null;
     let premiumBusy = false;
-    const BANK_PAYMENT_URL = "https://www.tbank-online.com/rm/r_WZlztaRLrZ.hhcTUJjdlP/gINWL2608";
 
-    function selectPremium(months, price) {
-      selectedPremium = {months, price};
+    function selectPremium(months, price, priceXtr) {
+      selectedPremium = {months, price, priceXtr};
       premiumOrder = null;
       document.getElementById("premiumRecipient").value = "";
       document.getElementById("premiumOrderName").textContent = "Срок: " + months + " мес.";
-      document.getElementById("premiumOrderPrice").textContent = "К оплате: " + price.toLocaleString("ru-RU") + " ₽";
-      document.getElementById("premiumResult").style.display = "none";
-      document.getElementById("premiumSubmit").disabled = false;
-      document.getElementById("premiumSubmit").textContent = "📦 Создать заказ";
+      document.getElementById("premiumOrderPrice").textContent = priceXtr>0?"К оплате: "+priceXtr.toLocaleString("ru-RU")+" ⭐ (ориентир "+price.toLocaleString("ru-RU")+" ₽)":"Оплата пока недоступна";
+      const sb=document.getElementById("premiumStarsSubmit");sb.disabled=!(priceXtr>0);sb.textContent=priceXtr>0?"⭐ Оплатить "+priceXtr.toLocaleString("ru-RU")+" Stars":"⭐ Stars пока недоступны";
+      document.getElementById("premiumStarsStatus").style.display="none";
       document.getElementById("premiumCheckout").style.display = "block";
       document.getElementById("premiumCheckout").scrollIntoView({behavior:"smooth", block:"start"});
     }
 
-    async function createPremiumOrder() {
-      if (premiumBusy) return;
-      if (!tg?.initData) {
-        alert("Открой Mini App внутри Telegram, чтобы создать заказ.");
-        return;
-      }
-      if (!selectedPremium) {
-        alert("Сначала выбери срок Telegram Premium.");
-        return;
-      }
-      const recipient = document.getElementById("premiumRecipient").value.trim();
-      if (!/^@?[A-Za-z0-9_]{5,32}$/.test(recipient)) {
-        alert("Введи корректный Telegram username получателя (5–32 символа).");
-        return;
-      }
-      premiumBusy = true;
-      const button = document.getElementById("premiumSubmit");
-      button.disabled = true;
-      button.textContent = "Создаём заказ…";
-      try {
-        const response = await fetch(API_BASE + "/api/premium/order", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({initData: tg.initData, months: selectedPremium.months, recipient})
-        });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "Не удалось создать заказ");
-        premiumOrder = data;
-        document.getElementById("premiumCreatedOrder").textContent =
-          "Заказ №" + data.order_id + " · " + data.months + " мес. · " + data.price.toLocaleString("ru-RU") + " ₽ · Ожидает оплаты";
-        document.getElementById("premiumResult").style.display = "block";
-        startCustomerOrderStatusPolling("premium",data.order_id);
-        button.textContent = "✅ Заказ создан";
-        if (typeof renderProfile === "function") renderProfile();
-      } catch (error) {
-        alert(error.message || "Ошибка создания заказа.");
-        button.disabled = false;
-        button.textContent = "📦 Создать заказ";
-      } finally {
-        premiumBusy = false;
-      }
-    }
-
-    function openPremiumPayment() {
-      if (!premiumOrder) return;
-      const url = premiumOrder.payment_url || BANK_PAYMENT_URL;
-      if (tg?.openLink) tg.openLink(url);
-      else window.open(url, "_blank", "noopener,noreferrer");
-    }
-
-    async function premiumPaymentNotice() {
-      if (!premiumOrder || premiumOrder.paymentBusy || premiumOrder.paymentReported) return;
-      if (!tg?.initData) return;
-      premiumOrder.paymentBusy=true;
-      const status=document.getElementById("premiumCreatedOrder");
-      const button=document.querySelector('#premiumCheckout button[onclick="premiumPaymentNotice()"]');
-      if(button){button.disabled=true;button.textContent="Отправляем заявку…";}
+    async function payPremiumStars(){
+      if(premiumBusy)return;
+      if(!tg?.initData||!tg?.openInvoice){alert("Открой Mini App внутри Telegram.");return;}
+      if(!selectedPremium?.priceXtr){alert("Цена в Stars пока недоступна.");return;}
+      const recipient=document.getElementById("premiumRecipient").value.trim();
+      if(!/^@?[A-Za-z0-9_]{5,32}$/.test(recipient)){alert("Введи корректный Telegram username получателя.");return;}
+      premiumBusy=true;
+      const button=document.getElementById("premiumStarsSubmit"),status=document.getElementById("premiumStarsStatus");
+      button.disabled=true;status.style.display="block";status.textContent="Создаём счёт Telegram Stars…";
       try{
-        const response=await fetch(API_BASE+"/api/premium/payment-reported",{
-          method:"POST",headers:{"Content-Type":"application/json"},
-          body:JSON.stringify({initData:tg.initData,order_id:Number(premiumOrder.order_id)})
+        const response=await fetch(API_BASE+"/api/premium/invoice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,months:selectedPremium.months,recipient})});
+        const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось создать счёт");
+        premiumOrder=data;
+        tg.openInvoice(data.invoice_url, result=>{
+          premiumBusy=false;button.disabled=false;
+          if(result==="paid"||result==="pending"){
+            status.textContent="Заказ №"+data.order_id+" · "+data.price.toLocaleString("ru-RU")+" ⭐ · Ожидаем подтверждение Telegram.";
+            button.disabled=true;
+            startCustomerOrderStatusPolling("premium",data.order_id);
+            renderProfile();
+          }else if(result==="cancelled"){status.textContent="Оплата отменена.";}
+          else{status.textContent="Оплата не завершена. Попробуй снова.";}
         });
-        const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось отправить заявку об оплате.");
-        premiumOrder.paymentReported=true;
-        renderCustomerOrderStatus("premium","Покупатель сообщил об оплате");
-        if(button){button.textContent="Ожидайте подтверждение";button.disabled=true;}
-      }catch(error){
-        if(status)status.textContent+=" · "+(error.message||"Ошибка отправки заявки");
-        if(button){button.disabled=false;button.textContent="Я оплатил";}
-      }finally{premiumOrder.paymentBusy=false;}
+      }catch(e){premiumBusy=false;button.disabled=false;status.textContent=e.message||"Не удалось открыть счёт.";}
     }
 
     function cancelPremiumSelection() {
@@ -1679,7 +1825,7 @@
     function updateCurrentOrderAmounts() {
       if(!currentOrder)return;
       const text="К оплате: "+currentOrder.price.toLocaleString("ru-RU")+" ₽ за "+currentOrder.quantity+" Stars";
-      ["orderAmount","cardOrderAmount","sberOrderAmount"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=text;});
+      ["cardOrderAmount","sberOrderAmount"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=text;});
     }
     function addPromoCodeRow(code="",discount=10,active=true) {
       const host=document.getElementById("promoCodesAdminList");
@@ -1727,27 +1873,41 @@
       appliedPromo = null;
       const promoInput = document.getElementById("promoCodeInput"); if (promoInput) promoInput.value = "";
       const promoStatus = document.getElementById("promoCodeStatus"); if (promoStatus) promoStatus.textContent = "";
-      document.getElementById("orderNumber").textContent = "Заказ: " + orderId;
-      document.getElementById("orderAmount").textContent = "К оплате: " + price + " ₽ за " + quantity + " Stars";
-      document.getElementById("paymentStatus").textContent = "Статус: ожидает подтверждения";
       document.getElementById("cardPaymentStatus").textContent = "Статус: ожидает подтверждения";
       document.getElementById("sberPaymentStatus").textContent = "Статус: ожидает подтверждения";
       document.getElementById("cardOrderNumber").textContent = "Заказ: " + orderId;
       document.getElementById("cardOrderAmount").textContent = "К оплате: " + price + " ₽ за " + quantity + " Stars";
       document.getElementById("sberOrderNumber").textContent = "Заказ: " + orderId;
       document.getElementById("sberOrderAmount").textContent = "К оплате: " + price + " ₽ за " + quantity + " Stars";
-      selectPaymentMethod("sbp");
+      selectPaymentMethod(paymentMethodsConfig.tbank_enabled?"card":paymentMethodsConfig.sber_enabled?"sber":"none");
       document.getElementById("payment").style.display = "block";
+      loadPaymentMethods(false);
       document.getElementById("payment").scrollIntoView({behavior:"smooth", block:"start"});
     }
     let catalogPricing = {premium:[],gifts:[],premium_discount_percent:0,gifts_discount_percent:0};
     function discountedCatalogPrice(price, percent) { return Math.max(1, Math.round(Number(price) * (100 - Number(percent || 0)) / 100)); }
+    let giftCurrency = "XTR";
+    function setGiftCurrency(currency){
+      giftCurrency=currency==="RUB"?"RUB":"XTR";
+      document.getElementById("giftViewStars").setAttribute("aria-pressed",String(giftCurrency==="XTR"));
+      document.getElementById("giftViewRub").setAttribute("aria-pressed",String(giftCurrency==="RUB"));
+      renderCatalogPricing();
+    }
+    function rubReference(minor){return (Number(minor||0)/100).toLocaleString("ru-RU",{minimumFractionDigits:0,maximumFractionDigits:2});}
     function renderCatalogPricing() {
       const premiumHost=document.getElementById("premiumProducts");
-      if(premiumHost) premiumHost.innerHTML=catalogPricing.premium.filter(p=>p.active!==false).map(p=>{const old=Number(p.price),pct=Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0),price=Number(p.final_price ?? discountedCatalogPrice(old,pct));return '<div class="premium-card"><div class="gift-icon">💎</div><div class="gift-name">'+Number(p.months)+' месяцев</div>'+(pct?'<div class="premium-old">'+old.toLocaleString("ru-RU")+' ₽</div>':'')+'<div class="premium-price">'+price.toLocaleString("ru-RU")+' ₽'+(pct?' <small style="color:#7df0b0">−'+pct+'%</small>':'')+'</div><button type="button" data-action="select-premium" data-months="'+Number(p.months)+'" data-price="'+price+'">Выбрать</button></div>';}).join("")||'<div class="section-subtitle">Тарифы временно недоступны.</div>';
-      const icons={"Мишка":"🧸","Ракета":"🚀","Кольцо":"💍","Бриллиант/тортик":"💎","Кольцо(2х)/Шампанское":"🥂"};
+      if(premiumHost) premiumHost.innerHTML=catalogPricing.premium.filter(p=>p.active!==false).map(p=>{const old=Number(p.price),pct=Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0),price=Number(p.final_price ?? discountedCatalogPrice(old,pct));return '<div class="premium-card"><div class="gift-icon">💎</div><div class="gift-name">'+Number(p.months)+' месяцев</div>'+(pct?'<div class="premium-old">'+old.toLocaleString("ru-RU")+' ₽</div>':'')+'<div class="premium-price">'+price.toLocaleString("ru-RU")+' ₽'+(pct?' <small style="color:#7df0b0">−'+pct+'%</small>':'')+'</div>'+(p.price_xtr?'<div class="gift-badge" style="color:#f4cc67;margin:7px auto">⭐ '+Number(p.price_xtr).toLocaleString("ru-RU")+'</div>':'')+'<button type="button" data-action="select-premium" data-months="'+Number(p.months)+'" data-price="'+price+'" data-price-xtr="'+Number(p.price_xtr||0)+'">Выбрать</button></div>';}).join("")||'<div class="section-subtitle">Тарифы временно недоступны.</div>';
+      const icons={"Сердце":"💝","Мишка":"🧸","Подарок":"🎁","Роза":"🌹","Тортик":"🎂","Букет":"💐","Ракета":"🚀","Кубок":"🏆","Кольцо":"💍","Алмаз":"💎","Шампанское":"🍾","Бриллиант/тортик":"💎","Кольцо(2х)/Шампанское":"🥂"};
       const giftHost=document.getElementById("giftProducts");
-      if(giftHost) giftHost.innerHTML=catalogPricing.gifts.filter(g=>g.active!==false).map(g=>{const old=Number(g.price),pct=Number(g.discount_percent ?? catalogPricing.gifts_discount_percent ?? 0),price=discountedCatalogPrice(old,pct);return '<div class="gift-card"><div class="gift-icon">'+(icons[g.name]||"🎁")+'</div><div class="gift-name">'+escapeHtml(g.name)+'</div>'+(pct?'<div style="font-size:11px;color:#aaa;text-decoration:line-through">'+old+' XTR</div>':'')+'<div class="gift-price">'+price+' XTR'+(pct?' <small style="color:#7df0b0">−'+pct+'%</small>':'')+'</div><div class="gift-price" style="font-size:13px;color:#c9b7ff;margin-top:4px">'+(Number(g.card_price_rub)>0?Number(g.card_price_rub).toLocaleString("ru-RU")+' ₽ при оплате картой':'Цена в ₽ не задана')+'</div><div class="gift-stock">Доступно: '+Number(g.stock)+' шт.</div><button type="button" data-action="select-gift" data-name="'+escapeHtml(g.name)+'" data-price="'+price+'" data-stock="'+Number(g.stock)+'">Выбрать</button></div>';}).join("")||'<div class="section-subtitle">Подарки временно недоступны.</div>';
+      if(giftHost){
+        giftHost.innerHTML=catalogPricing.gifts.filter(g=>g.active!==false).map(g=>{
+          const price=discountedCatalogPrice(Number(g.price),Number(g.discount_percent??catalogPricing.gifts_discount_percent??0));
+          const rub=Number(g.reference_rub_minor||0),stock=g.stock==null?50:Math.min(50,Number(g.stock));
+          const badge=giftCurrency==="RUB"&&rub>0?rubReference(rub)+" ₽":"⭐ "+price;
+          const secondary=giftCurrency==="RUB"?"Оплата "+price+" ⭐":(rub>0?"≈ "+rubReference(rub)+" ₽":"");
+          return '<button type="button" class="gift-tile" data-action="select-gift" data-name="'+escapeHtml(g.name)+'" data-price="'+price+'" data-stock="'+stock+'" '+(stock<1?'disabled':'')+' aria-label="'+escapeHtml(g.name)+' '+price+' Stars"><span class="gift-picture" aria-hidden="true">'+(icons[g.name]||"🎁")+'</span><span class="gift-tile-name">'+escapeHtml(g.name)+'</span><span class="gift-badge">'+badge+'</span><span class="gift-secondary">'+secondary+'</span></button>';
+        }).join("")||'<div class="section-subtitle">Подарки временно недоступны.</div>';
+      }
       bindCatalogSelectionButtons();
     }
     function bindCatalogSelectionButtons() {
@@ -1768,27 +1928,35 @@
           const button=event.target.closest('button[data-action="select-premium"]');
           if(!button)return;
           event.preventDefault();
-          selectPremium(Number(button.dataset.months), Number(button.dataset.price));
+          selectPremium(Number(button.dataset.months), Number(button.dataset.price), Number(button.dataset.priceXtr));
         });
       }
     }
     function renderCatalogPricingAdmin() {
       const host=document.getElementById("catalogPricingAdminList"); if(!host)return;
-      host.innerHTML='<h4 style="color:#f4cc67;margin:4px 0">💎 Premium — базовая цена в ₽</h4>'+catalogPricing.premium.map((p,i)=>'<div data-catalog-kind="premium" data-catalog-index="'+i+'" style="padding:10px;border:1px solid #6e5426;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Месяцев<input data-field="months" type="number" min="3" max="12" value="'+Number(p.months)+'" disabled style="width:100%"></label><label>Цена без скидки, ₽<input data-field="price" type="number" min="1" value="'+Number(p.price)+'" style="width:100%"></label><label>Итоговая цена, ₽<input data-field="final_price" type="number" min="1" value="'+Number(p.final_price ?? discountedCatalogPrice(Number(p.price),Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0)))+'" style="width:100%"></label><label>Скидка, %<input data-field="discount_percent" type="number" min="0" max="90" value="'+Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0)+'" style="width:100%"></label><label style="grid-column:1/-1"><input data-field="active" type="checkbox" '+(p.active!==false?'checked':'')+' style="width:auto"> Показывать тариф</label></div>').join("")+'<h4 style="color:#f4cc67;margin:8px 0 4px">🎁 Подарки — XTR и цена для оплаты картой</h4>'+catalogPricing.gifts.map((g,i)=>'<div data-catalog-kind="gift" data-catalog-index="'+i+'" style="padding:10px;border:1px solid #6e5426;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Название<input data-field="name" value="'+escapeHtml(g.name)+'" disabled style="width:100%"></label><label>Цена без скидки, XTR<input data-field="price" type="number" min="1" value="'+Number(g.price)+'" style="width:100%"></label><label>Цена для оплаты картой, ₽<input data-field="card_price_rub" type="number" min="1" value="'+Number(g.card_price_rub||0)+'" style="width:100%"></label><label>Скидка XTR, %<input data-field="discount_percent" type="number" min="0" max="90" value="'+Number(g.discount_percent ?? catalogPricing.gifts_discount_percent ?? 0)+'" style="width:100%"></label><label>Остаток, шт.<input data-field="stock" type="number" min="0" value="'+Number(g.stock)+'" style="width:100%"></label><label style="display:flex;align-items:center;gap:6px"><input data-field="active" type="checkbox" '+(g.active!==false?'checked':'')+' style="width:auto"> Активен</label></div>').join("");
+      host.innerHTML='<h4 style="color:#f4cc67;margin:4px 0">💎 Premium — базовая цена в ₽</h4>'+catalogPricing.premium.map((p,i)=>'<div data-catalog-kind="premium" data-catalog-index="'+i+'" style="padding:10px;border:1px solid #6e5426;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Месяцев<input data-field="months" type="number" min="3" max="12" value="'+Number(p.months)+'" disabled style="width:100%"></label><label>Цена без скидки, ₽<input data-field="price" type="number" min="1" value="'+Number(p.price)+'" style="width:100%"></label><label>Итоговая цена, ₽<input data-field="final_price" type="number" min="1" value="'+Number(p.final_price ?? discountedCatalogPrice(Number(p.price),Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0)))+'" style="width:100%"></label><label>Цена в Stars<input data-field="price_xtr" type="number" min="1" value="'+(p.price_xtr??'')+'" style="width:100%"></label><label>Скидка, %<input data-field="discount_percent" type="number" min="0" max="90" value="'+Number(p.discount_percent ?? catalogPricing.premium_discount_percent ?? 0)+'" style="width:100%"></label><label style="grid-column:1/-1"><input data-field="active" type="checkbox" '+(p.active!==false?'checked':'')+' style="width:auto"> Показывать тариф</label></div>').join("")+'<h4 style="color:#f4cc67;margin:8px 0 4px">🎁 Подарки — XTR и справочная цена в ₽</h4>'+catalogPricing.gifts.map((g,i)=>'<div data-catalog-kind="gift" data-catalog-index="'+i+'" style="padding:10px;border:1px solid #6e5426;border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><label>Название<input data-field="name" value="'+escapeHtml(g.name)+'" disabled style="width:100%"></label><label>Цена без скидки, XTR<input data-field="price" type="number" min="1" value="'+Number(g.price)+'" style="width:100%"></label><label>Ориентир, ₽<input data-field="reference_rub_minor" type="number" min="0" step="0.01" value="'+Number(g.reference_rub_minor||0)/100+'" style="width:100%"></label><label>Скидка XTR, %<input data-field="discount_percent" type="number" min="0" max="90" value="'+Number(g.discount_percent ?? catalogPricing.gifts_discount_percent ?? 0)+'" style="width:100%"></label><label>Остаток, шт.<input data-field="stock" type="number" min="0" value="'+(g.stock==null?'':Number(g.stock))+'" style="width:100%"></label><label style="display:flex;align-items:center;gap:6px"><input data-field="active" type="checkbox" '+(g.active!==false?'checked':'')+' style="width:auto"> Активен</label></div>').join("");
     }
     function syncCatalogPricingInputs() {
       catalogPricing.premium_discount_percent=Number(document.getElementById("premiumDiscountPercent")?.value ?? catalogPricing.premium_discount_percent ?? 0);
       catalogPricing.gifts_discount_percent=Number(document.getElementById("giftsDiscountPercent")?.value ?? catalogPricing.gifts_discount_percent ?? 0);
       document.querySelectorAll("[data-catalog-kind]").forEach(row=>{
         const kind=row.dataset.catalogKind, i=Number(row.dataset.catalogIndex), item=catalogPricing[kind==="premium"?"premium":"gifts"][i]; if(!item)return;
-        row.querySelectorAll("[data-field]").forEach(input=>{item[input.dataset.field]=input.type==="checkbox"?input.checked:(input.type==="number"?Number(input.value):input.value);});
+        row.querySelectorAll("[data-field]").forEach(input=>{const field=input.dataset.field;item[field]=field==="reference_rub_minor"?Math.round(Number(input.value)*100):((field==="stock"||field==="price_xtr")&&input.value===""?null:(input.type==="checkbox"?input.checked:(input.type==="number"?Number(input.value):input.value)));});
       });
+    }
+    function refreshGiftCartPrices(){
+      const active=new Map(catalogPricing.gifts.filter(g=>g.active!==false&&(g.stock==null||Number(g.stock)>0)).map(g=>[g.name,g]));
+      giftCart=giftCart.filter(x=>active.has(x.name)).map(x=>{
+        const g=active.get(x.name),stock=g.stock==null?50:Math.min(50,Number(g.stock));
+        return {...x,price:discountedCatalogPrice(Number(g.price),Number(g.discount_percent??catalogPricing.gifts_discount_percent??0)),stock,qty:Math.min(x.qty,stock)};
+      });
+      saveCart();
     }
     async function loadCatalogPricing(fillAdmin=false) {
       try{
         const url=fillAdmin&&tg?.initData?API_BASE+"/api/admin/catalog-pricing?initData="+encodeURIComponent(tg.initData):API_BASE+"/api/catalog-pricing";
         const response=await fetch(url,{cache:"no-store"}), data=await response.json(); if(!response.ok)throw new Error(data.detail||"Не удалось загрузить цены");
-        catalogPricing={premium:data.premium||[],gifts:data.gifts||[],premium_discount_percent:Number(data.premium_discount_percent||0),gifts_discount_percent:Number(data.gifts_discount_percent||0)};renderCatalogPricing();if(fillAdmin)renderCatalogPricingAdmin();
+        catalogPricing={premium:data.premium||[],gifts:data.gifts||[],premium_discount_percent:Number(data.premium_discount_percent||0),gifts_discount_percent:Number(data.gifts_discount_percent||0)};refreshGiftCartPrices();renderCatalogPricing();if(fillAdmin)renderCatalogPricingAdmin();
       }catch(e){const status=document.getElementById("catalogPricingAdminStatus");if(fillAdmin&&status)status.textContent=e.message||"Ошибка загрузки";}
     }
     async function saveCatalogPricing() {
@@ -1798,7 +1966,7 @@
       try{
         const response=await fetch(API_BASE+"/api/admin/catalog-pricing",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,premium:catalogPricing.premium,gifts:catalogPricing.gifts,premium_discount_percent:catalogPricing.premium_discount_percent,gifts_discount_percent:catalogPricing.gifts_discount_percent})});
         const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось сохранить цены");
-        catalogPricing={premium:data.premium,gifts:data.gifts,premium_discount_percent:Number(data.premium_discount_percent||0),gifts_discount_percent:Number(data.gifts_discount_percent||0)};renderCatalogPricing();renderCatalogPricingAdmin();status.textContent="✅ Цены и скидки Premium/подарков сохранены.";
+        catalogPricing={premium:data.premium,gifts:data.gifts,premium_discount_percent:Number(data.premium_discount_percent||0),gifts_discount_percent:Number(data.gifts_discount_percent||0)};refreshGiftCartPrices();renderCatalogPricing();renderCatalogPricingAdmin();status.textContent="✅ Цены и скидки Premium/подарков сохранены.";
       }catch(e){status.textContent=e.message||"Ошибка сохранения";}
     }
 
@@ -1855,54 +2023,65 @@
       } catch(e) {status.textContent=e.message||"Ошибка сохранения.";}
     }
 
-    let paymentMethodsConfig = {
-      sbp_url: "https://www.tbank-online.com/rm/r_WZlztaRLrZ.hhcTUJjdlP/gINWL2608",
-      tbank_card: "4377723787063571",
-      sber_card: "4817760248794533", phone_number: "", phone_enabled: false,
-      sbp_enabled: true, tbank_enabled: true, sber_enabled: true
-    };
+    const emptyPaymentMethods = () => ({tbank_card:"",sber_card:"",tbank_enabled:false,sber_enabled:false});
+    let paymentMethodsConfig = emptyPaymentMethods(), paymentLoadId=0, adminPaymentLoaded=false;
     function formatCardNumber(value) {
       return String(value || "").replace(/\D/g, "").replace(/(.{4})/g, "$1 ").trim();
     }
+    function renderPaymentMethods(data=emptyPaymentMethods()) {
+      paymentMethodsConfig={...emptyPaymentMethods(),...data};
+      for (const [bank,numberId,buttonId] of [["tbank","bankCardNumber","cardMethodButton"],["sber","sberCardNumber","sberMethodButton"]]) {
+        const enabled=!!paymentMethodsConfig[bank+"_enabled"] && !!paymentMethodsConfig[bank+"_card"];
+        paymentMethodsConfig[bank+"_enabled"]=enabled;
+        if(!enabled)paymentMethodsConfig[bank+"_card"]="";
+        document.getElementById(numberId).textContent=formatCardNumber(paymentMethodsConfig[bank+"_card"]);
+        document.getElementById(buttonId).style.display=enabled?"":"none";
+      }
+      const any=paymentMethodsConfig.tbank_enabled||paymentMethodsConfig.sber_enabled;
+      document.getElementById("paymentCloseFallback").style.display=any?"none":"";
+      selectPaymentMethod(paymentMethodsConfig.tbank_enabled?"card":paymentMethodsConfig.sber_enabled?"sber":"none");
+    }
     async function loadPaymentMethods(fillAdmin = false) {
+      const status=document.getElementById(fillAdmin?"paymentMethodsAdminStatus":"paymentMethodsNotice");
+      const id=fillAdmin?null:++paymentLoadId;
+      if(fillAdmin) {
+        adminPaymentLoaded=false;
+        document.getElementById("savePaymentMethodsButton").disabled=true;
+      } else {
+        renderPaymentMethods();
+        if(!currentOrder)return;
+      }
+      status.textContent="Загружаю способы оплаты…";
       try {
-        const response = await fetch(API_BASE + "/api/payment-methods");
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "Не удалось загрузить способы оплаты");
-        paymentMethodsConfig = {...paymentMethodsConfig, ...data};
-        document.getElementById("bankCardNumber").textContent = formatCardNumber(paymentMethodsConfig.tbank_card);
-        document.getElementById("sberCardNumber").textContent = formatCardNumber(paymentMethodsConfig.sber_card);
-        document.getElementById("sbpMethodButton").style.display = paymentMethodsConfig.sbp_enabled ? "" : "none";
-        document.getElementById("cardMethodButton").style.display = paymentMethodsConfig.tbank_enabled ? "" : "none";
-        document.getElementById("sberMethodButton").style.display = paymentMethodsConfig.sber_enabled ? "" : "none";
-        if (fillAdmin) {
-          document.getElementById("paymentSbpUrl").value = paymentMethodsConfig.sbp_url || "";
-          document.getElementById("paymentTbankCard").value = formatCardNumber(paymentMethodsConfig.tbank_card);
-          document.getElementById("paymentSberCard").value = formatCardNumber(paymentMethodsConfig.sber_card);
-          document.getElementById("paymentPhone").value = paymentMethodsConfig.phone_number || "";
-          document.getElementById("paymentPhoneEnabled").checked = !!paymentMethodsConfig.phone_enabled;
-          document.getElementById("paymentSbpEnabled").checked = !!paymentMethodsConfig.sbp_enabled;
-          document.getElementById("paymentTbankEnabled").checked = !!paymentMethodsConfig.tbank_enabled;
-          document.getElementById("paymentSberEnabled").checked = !!paymentMethodsConfig.sber_enabled;
+        if(!tg?.initData)throw new Error("Открой Mini App внутри Telegram.");
+        const path=fillAdmin?"/api/admin/payment-methods/read":"/api/payment-methods/details";
+        const response=await fetch(API_BASE+path,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.detail||"Не удалось загрузить способы оплаты");
+        if(fillAdmin) {
+          document.getElementById("paymentTbankCard").value=formatCardNumber(data.tbank_card);
+          document.getElementById("paymentSberCard").value=formatCardNumber(data.sber_card);
+          document.getElementById("paymentTbankEnabled").checked=!!data.tbank_enabled;
+          document.getElementById("paymentSberEnabled").checked=!!data.sber_enabled;
+          adminPaymentLoaded=true;document.getElementById("savePaymentMethodsButton").disabled=false;
+          status.textContent="";
+        } else if(id===paymentLoadId && currentOrder) {
+          renderPaymentMethods(data);
+          status.textContent=(paymentMethodsConfig.tbank_enabled||paymentMethodsConfig.sber_enabled)?"":"Оплата сейчас недоступна.";
         }
-        if (!paymentMethodsConfig.sbp_enabled && paymentMethodsConfig.tbank_enabled) selectPaymentMethod("card");
-        else if (!paymentMethodsConfig.sbp_enabled && !paymentMethodsConfig.tbank_enabled && paymentMethodsConfig.sber_enabled) selectPaymentMethod("sber");
-      } catch (e) {
-        if (fillAdmin) document.getElementById("paymentMethodsAdminStatus").textContent = e.message || "Не удалось загрузить настройки.";
+      } catch(e) {
+        if(fillAdmin||id===paymentLoadId)status.textContent=e.message||"Не удалось загрузить настройки.";
       }
     }
     async function savePaymentMethods() {
+      if(!adminPaymentLoaded)return;
       const status = document.getElementById("paymentMethodsAdminStatus");
       if (!tg?.initData) { status.textContent = "Открой Mini App внутри Telegram под аккаунтом администратора."; return; }
       status.textContent = "Сохраняю настройки…";
       const payload = {
         initData: tg.initData,
-        sbp_url: document.getElementById("paymentSbpUrl").value.trim(),
         tbank_card: document.getElementById("paymentTbankCard").value.replace(/\D/g, ""),
         sber_card: document.getElementById("paymentSberCard").value.replace(/\D/g, ""),
-        phone_number: document.getElementById("paymentPhone").value.trim(),
-        phone_enabled: document.getElementById("paymentPhoneEnabled").checked,
-        sbp_enabled: document.getElementById("paymentSbpEnabled").checked,
         tbank_enabled: document.getElementById("paymentTbankEnabled").checked,
         sber_enabled: document.getElementById("paymentSberEnabled").checked
       };
@@ -1912,17 +2091,16 @@
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Не удалось сохранить настройки");
-        await loadPaymentMethods(false);
+        await loadPaymentMethods(true);
+        if(currentOrder)await loadPaymentMethods(false);
         status.textContent = "✅ Настройки сохранены. Покупатели увидят обновлённые данные после обновления Mini App.";
       } catch (e) { status.textContent = e.message || "Ошибка сохранения настроек."; }
     }
     function selectPaymentMethod(method) {
-      const isCard = method === "card";
-      const isSber = method === "sber";
-      document.getElementById("sbpPaymentDetails").style.display = (isCard || isSber) ? "none" : "block";
+      const isCard = method === "card" && paymentMethodsConfig.tbank_enabled;
+      const isSber = method === "sber" && paymentMethodsConfig.sber_enabled;
       document.getElementById("cardPaymentDetails").style.display = isCard ? "block" : "none";
       document.getElementById("sberPaymentDetails").style.display = isSber ? "block" : "none";
-      document.getElementById("sbpMethodButton").classList.toggle("active", !isCard && !isSber);
       document.getElementById("cardMethodButton").classList.toggle("active", isCard);
       document.getElementById("sberMethodButton").classList.toggle("active", isSber);
       if ((isCard || isSber) && currentOrder) {
@@ -1953,9 +2131,6 @@
         window.prompt("Скопируй номер карты " + bank + ":", formatted);
       }
     }
-    function openBankPayment() {
-      window.open(paymentMethodsConfig.sbp_url || "https://www.tbank-online.com/rm/r_WZlztaRLrZ.hhcTUJjdlP/gINWL2608", "_blank", "noopener,noreferrer");
-    }
     let customerOrderPollTimer = null;
     let customerOrderPollKey = "";
     function customerOrderStatusText(status) {
@@ -1981,13 +2156,14 @@
         const button=document.getElementById("giftCardPaidButton");
         if(button && ["Ожидайте подтверждение","Ожидайте выдачу","Заказ выдан","Заказ выполнен","Заказ отменён"].includes(label)){button.disabled=true;button.textContent=label==="Ожидайте подтверждение"?"⏳ Ожидайте подтверждение":label;}
       } else if (service === "stars") {
-        ["paymentStatus","cardPaymentStatus","sberPaymentStatus"].forEach(id=>{
+        ["cardPaymentStatus","sberPaymentStatus"].forEach(id=>{
           const el=document.getElementById(id);
           if(el)el.textContent="Статус: "+label;
         });
       } else {
-        const el=document.getElementById("premiumCreatedOrder");
-        if(el)el.textContent="Заказ №"+premiumOrder.order_id+" · "+premiumOrder.months+" мес. · "+Number(premiumOrder.price).toLocaleString("ru-RU")+" ₽ · "+label;
+        const xtr=premiumOrder?.currency==="XTR";
+        const el=document.getElementById(xtr?"premiumStarsStatus":"premiumCreatedOrder");
+        if(el&&premiumOrder)el.textContent="Заказ №"+premiumOrder.order_id+" · "+premiumOrder.months+" мес. · "+Number(premiumOrder.price).toLocaleString("ru-RU")+(xtr?" ⭐":" ₽")+" · "+label;
       }
     }
     function startCustomerOrderStatusPolling(service, orderId) {
@@ -2033,7 +2209,7 @@
       currentOrder.paymentBusy=true;
       const paidButtons=document.querySelectorAll('#payment button[onclick="markPaid()"]');
       paidButtons.forEach(button=>{button.disabled=true;button.textContent="Отправляем заявку…";});
-      const setStatus=(message)=>["paymentStatus","cardPaymentStatus","sberPaymentStatus"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=message;});
+      const setStatus=(message)=>["cardPaymentStatus","sberPaymentStatus"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=message;});
       try {
         if (!currentOrder.serverOrderId) {
           const createResponse=await fetch(API_BASE+"/api/stars/orders",{
@@ -2051,7 +2227,7 @@
           currentOrder.serverOrderId=created.order_id;
           currentOrder.orderId="KZ-"+String(created.order_id).padStart(8,"0");
           currentOrder.price=Number(created.price);
-          ["orderNumber","cardOrderNumber","sberOrderNumber"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="Заказ: "+currentOrder.orderId;});
+          ["cardOrderNumber","sberOrderNumber"].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent="Заказ: "+currentOrder.orderId;});
           updateCurrentOrderAmounts();
         }
         const reportResponse=await fetch(API_BASE+"/api/stars/payment-reported",{
@@ -2073,16 +2249,67 @@
       }
     }
     function closePayment() {
+      currentOrder=null; ++paymentLoadId; renderPaymentMethods();
       document.getElementById("payment").style.display = "none";
       document.querySelector(".header").scrollIntoView({behavior:"smooth"});
     }
     checkAdminAccess();
     loadPublicAnnouncement();
-    loadPaymentMethods(false);
     loadShopProducts(false);
     loadCatalogPricing(false);
+    loadServicePricing();
     startAnalyticsHeartbeat();
     document.addEventListener("visibilitychange", () => { if (!document.hidden) sendAnalyticsHeartbeat(); });
+
+    // VPN sales in the Mini App are discontinued. Existing orders remain in the personal cabinet.
+    async function reportExistingVpnPayment(orderId, button){
+      if(!tg?.initData || !Number.isSafeInteger(orderId) || orderId<=0 || button.disabled)return;
+      if(!confirm("Подтверди, что уже оплатил ранее оформленный VPN-заказ №"+orderId+"."))return;
+      button.disabled=true;
+      try{
+        const response=await fetch(API_BASE+"/api/vpn/payment-reported",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,order_id:orderId})});
+        const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось отправить уведомление");
+        if(tg?.showAlert)tg.showAlert("Заявка об оплате отправлена.");else alert("Заявка об оплате отправлена.");
+        await loadMyVpnOrders();
+      }catch(e){
+        if(tg?.showAlert)tg.showAlert(e.message||"Ошибка отправки.");else alert(e.message||"Ошибка отправки.");
+        button.disabled=false;
+      }
+    }
+    async function loadMyVpnOrders(){
+      const box=document.getElementById("vpnMyOrders");if(!box)return;
+      if(!tg?.initData){box.style.display="none";box.textContent="";return;}
+      try{
+        const response=await fetch(API_BASE+"/api/vpn/my-orders?initData="+encodeURIComponent(tg.initData),{cache:"no-store"});
+        const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось загрузить VPN-заказы");
+        const orders=data.orders||[];
+        if(!orders.length){box.textContent="";box.style.display="none";return;}
+        box.style.display="block";
+        box.innerHTML='<h3 style="color:#f5d779">🛡 Ранее оформленные VPN-подписки</h3>'+orders.map(o=>{
+          const link=o.subscription_url?'<div class="orderline">🔗 <a href="'+escapeHtml(o.subscription_url)+'" target="_blank" rel="noopener" style="color:#f4cc67">Получить ссылку подключения</a></div>':'';
+          const id=Number(o.order_id);
+          const canReport=Number.isSafeInteger(id)&&id>0&&o.status==="Ожидает оплаты";
+          const report=canReport?'<button type="button" class="secondary" style="margin-top:9px" onclick="reportExistingVpnPayment('+id+',this)">✅ Я уже оплатил</button>':'';
+          const canCancel=Number.isSafeInteger(id)&&id>0&&["Ожидает оплаты","Оплата заявлена"].includes(o.status);
+          const cancel=canCancel?'<button type="button" class="secondary" style="margin-top:9px" onclick="cancelMyVpnOrder('+o.order_id+')">❌ Отменить заказ</button>':'';
+          return '<div class="orderline" style="padding:12px;border:1px solid #6e5426;border-radius:12px"><b>Заказ №'+o.order_id+'</b><br>'+escapeHtml(o.title)+' · '+o.price_rub+' ₽<br>Статус: '+escapeHtml(o.status)+'<br>Действует до: '+escapeHtml(o.expires_at||"пока не выдано")+link+report+cancel+'</div>';
+        }).join("");
+      }catch(e){box.style.display="block";box.textContent=e.message||"Не удалось загрузить прежние VPN-подписки.";}
+    }
+    async function cancelMyVpnOrder(orderId){
+      if(!confirm("Отменить VPN-заказ №"+orderId+"?"))return;
+      try{
+        const response=await fetch(API_BASE+"/api/vpn/cancel-order",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,order_id:orderId})});
+        const data=await response.json();if(!response.ok)throw new Error(data.detail||"Не удалось отменить заказ");
+        if(tg?.showAlert)tg.showAlert("Заказ №"+orderId+" отменён.");else alert("Заказ №"+orderId+" отменён.");
+        await loadMyVpnOrders();
+      }catch(e){if(tg?.showAlert)tg.showAlert(e.message||"Ошибка отмены.");else alert(e.message||"Ошибка отмены.");}
+    }
+    async function copyVpnSubscriptionLink(encoded){
+      const url=decodeURIComponent(encoded);
+      try{await navigator.clipboard.writeText(url);if(tg?.showAlert)tg.showAlert("Ссылка подключения скопирована.");else alert("Ссылка подключения скопирована.");}
+      catch(e){window.prompt("Скопируй ссылку подключения:",url);}
+    }
   </script>
 </body>
 </html>
