@@ -519,6 +519,7 @@
 #pubgUcCatalog .pubg-pack input{position:absolute;width:1px;height:1px;opacity:0}
 #pubgUcCatalog .pubg-pack span{display:flex;min-height:44px;align-items:center;justify-content:space-between;flex-wrap:wrap;column-gap:.35rem;row-gap:.1rem;padding:.38rem .55rem;border-radius:10px;border:1px solid #49424d;background:#23232d;color:#f6f1e7;font-size:.83rem;box-sizing:border-box}
 #pubgUcCatalog .pubg-pack b{color:#f9d588;white-space:nowrap}
+#pubgUcCatalog #pubgPriceGrid .pubg-pack small{color:#c4bec9;font-size:.72rem;display:block;flex-basis:100%}
 #pubgUcCatalog .pubg-pack input:checked+span{background:#3a2f1e;border-color:#ffc967}
 #pubgUcCatalog .pubg-pack input:focus-visible+span{outline:2px solid #fff3cc;outline-offset:2px}
 #pubgUcCatalog .pubg-bonus{margin:0 0 1rem;padding:.85rem;border-radius:14px;border:1px solid #d5a74a;background:linear-gradient(145deg,#392c17 0%,#252131 100%);box-shadow:0 4px 20px #d5a74a14}
@@ -535,6 +536,9 @@
 #pubgUcCatalog .pubg-summary{margin-top:.85rem;padding:.7rem .75rem;border-radius:10px;background:#23232d}
 #pubgUcCatalog output{color:#f9d588;font-weight:700;font-size:.92rem}
 #pubgUcCatalog .pubg-summary p{margin:.25rem 0 0;color:#c4bec9;font-size:.8rem;line-height:1.4}
+#pubgUcCatalog #pubgCheckoutForm[hidden]{display:none!important}
+#pubgUcCatalog #pubgPayButton{margin-top:12px;background:linear-gradient(115deg,#c59a43,#f4c769);color:#21170a;font-weight:850}
+#pubgUcCatalog #pubgPayButton:disabled{opacity:.55;cursor:not-allowed}
       </style>
       <article class="gift-card" id="pubgUcCatalog">
         <header class="pubg-hero">
@@ -551,13 +555,20 @@
           </fieldset>
           <fieldset>
             <legend>Выбери пакет UC</legend>
-            <p class="pubg-note">Пакеты по возрастанию. Цены указаны в рублях.</p>
+            <p class="pubg-note">Выбери пакет. Оплата в Telegram Stars, рядом указан ориентир в рублях.</p>
             <div class="pubg-grid" id="pubgPriceGrid"><p class="pubg-note">Загружаем актуальные цены…</p>
             </div>
           </fieldset>
           <div class="pubg-summary">
             <output id="pubgUcSelected" aria-live="polite">Пакет не выбран</output>
-            <p>Выбор пакета не создаёт заказ. Оплата пока недоступна.</p>
+            <p id="pubgPurchaseNote">Выбери обычный пакет, чтобы оформить заказ.</p>
+            <div id="pubgCheckoutForm" hidden>
+              <label for="pubgPlayerId" style="display:block;margin:12px 0 6px;color:#ffe29e;font-weight:700">Player ID</label>
+              <input id="pubgPlayerId" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Например, 1234567890" style="box-sizing:border-box;width:100%;padding:12px;border:1px solid #6e5426;border-radius:10px;background:#151421;color:#fff">
+              <p>Укажи ID из профиля PUBG Mobile. Пароль не нужен. Выдача вручную после подтверждения оплаты.</p>
+              <button type="button" id="pubgPayButton" onclick="payPubgUc()" disabled>⭐ Оплатить Stars</button>
+              <div id="pubgCheckoutStatus" class="section-subtitle" aria-live="polite"></div>
+            </div>
           </div>
         </div>
       </article>
@@ -589,6 +600,7 @@ function syncPubgBonusContact() {
     if (option.name === 'pubg-uc-package' && option.checked && option.dataset.label) {
       output.textContent = option.dataset.label;
       syncPubgBonusContact();
+      if(typeof syncPubgCheckout==="function")syncPubgCheckout();
     }
   });
   contact.addEventListener('click', event=>{
@@ -626,6 +638,7 @@ function syncPubgBonusContact() {
   <section class="profile" id="profilePanel">
     <h2>👤 Личный кабинет</h2><div id="profileInfo">Загрузка профиля Telegram…</div>
     <h3>📦 Мои заказы</h3><div id="profileOrders">Открываю историю заказов…</div>
+    <div id="pubgMyOrders" style="display:none;margin-top:18px"></div>
     <div id="vpnMyOrders" style="display:none;margin-top:18px"></div>
   </section>
   <section class="profile" id="analyticsPanel">
@@ -709,6 +722,11 @@ function syncPubgBonusContact() {
     <button type="button" class="secondary" onclick="loadSteamAdminOrders()">🔄 Обновить Steam-заказы</button>
     <div id="steamAdminStatus" class="section-subtitle" style="margin-top:8px"></div>
     <div id="steamAdminOrders" style="display:grid;gap:10px;margin:12px 0"></div>
+    <h3>🎮 Заказы PUBG Mobile UC</h3>
+    <p class="section-subtitle">После подтверждения Telegram Stars пополни Player ID вручную и отметь выдачу.</p>
+    <button type="button" class="secondary" onclick="loadPubgAdminOrders()">🔄 Обновить UC-заказы</button>
+    <div id="pubgAdminStatus" class="section-subtitle" style="margin-top:8px"></div>
+    <div id="pubgAdminOrders" style="display:grid;gap:10px;margin:12px 0"></div>
     <h3>📣 Объявление для покупателей</h3>
     <p class="section-subtitle">Например: «Ведутся технические работы». После публикации объявление увидят все посетители магазина.</p>
     <label for="announcementTitleInput" style="display:block;margin:10px 0 6px">Заголовок</label>
@@ -895,6 +913,92 @@ function syncPubgBonusContact() {
     let steamCurrentOrderId = null;
     let servicePricing = null;
     let servicePricingLoading = null;
+    let pubgCheckoutBusy=false,pubgAttempt=null,pubgPollTimer=null;
+    function selectedRegularPubg(){
+      const opt=document.querySelector('#pubgPriceGrid input[name="pubg-uc-package"]:checked');
+      if(!opt||!servicePricing)return null;
+      return servicePricing.pubg_uc.find(p=>p.quantity===Number(opt.value))||null;
+    }
+    function syncPubgCheckout(){
+      const p=selectedRegularPubg(), form=document.getElementById("pubgCheckoutForm"),pay=document.getElementById("pubgPayButton"),note=document.getElementById("pubgPurchaseNote");
+      form.hidden=!p;
+      if(!p){note.textContent=document.querySelector('#pubgBonusGrid input:checked')?"Для акции используй кнопку оформления в личку.":"Выбери обычный пакет, чтобы оформить заказ.";return;}
+      const enabled=servicePricing?.pubg_checkout_enabled===true&&Number.isInteger(p.price_xtr)&&p.price_xtr>0;
+      note.textContent=Number.isInteger(p.price_xtr)&&p.price_xtr>0?"К оплате: "+p.price_xtr.toLocaleString("ru-RU")+" ⭐. "+(enabled?"Выдача вручную.":"Приём платежей пока не включён."):"Оплата этого пакета пока недоступна.";
+      pay.disabled=!enabled||pubgCheckoutBusy;
+      pay.textContent=enabled?"⭐ Оплатить "+p.price_xtr.toLocaleString("ru-RU")+" Stars":"⭐ Оплата пока недоступна";
+    }
+    async function payPubgUc(){
+      if(pubgCheckoutBusy)return;
+      const p=selectedRegularPubg(), player=document.getElementById("pubgPlayerId").value.trim(),status=document.getElementById("pubgCheckoutStatus");
+      if(!tg?.initData||typeof tg.openInvoice!=="function"){status.textContent="Открой Mini App внутри Telegram.";return;}
+      if(!p||servicePricing?.pubg_checkout_enabled!==true||!p.price_xtr){status.textContent="Оплата пока недоступна.";return;}
+      if(!/^[0-9]{5,20}$/.test(player)){status.textContent="Введи числовой Player ID из своего профиля.";return;}
+      const key=p.quantity+":"+player+":"+p.price_xtr;
+      if(!pubgAttempt||pubgAttempt.key!==key){pubgAttempt={key,id:crypto.randomUUID?.()||("uc-"+Date.now()+"-"+Math.random().toString(36).slice(2))};}
+      pubgCheckoutBusy=true;syncPubgCheckout();status.textContent="Создаём счёт Telegram Stars…";
+      try{
+        const res=await fetch(API_BASE+"/api/pubg/invoice",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,quantity:p.quantity,player_id:player,request_id:pubgAttempt.id})});
+        const data=await res.json();if(!res.ok){if(res.status===502)pubgAttempt=null;throw new Error(data.detail||"Не удалось создать счёт");}
+        tg.openInvoice(data.invoice_url,result=>{
+          pubgCheckoutBusy=false;syncPubgCheckout();
+          if(result==="paid"||result==="pending"){
+            status.textContent="UC-заказ №"+data.order_id+" · Ожидаем подтверждение Telegram.";
+            pubgCheckoutBusy=true;syncPubgCheckout();pollPubgOrder(data.order_id);loadMyPubgOrders();
+          }else if(result==="cancelled"){status.textContent="Оплата отменена. Можно повторить.";pubgAttempt=null;}
+          else{status.textContent="Оплата не завершена. Проверь личный кабинет.";pubgAttempt=null;}
+        });
+      }catch(e){pubgCheckoutBusy=false;syncPubgCheckout();status.textContent=e.message||"Не удалось открыть счёт.";}
+    }
+    function pollPubgOrder(id){
+      clearInterval(pubgPollTimer);
+      const started=Date.now();
+      const poll=async()=>{
+        if(Date.now()-started>120000){
+          clearInterval(pubgPollTimer);pubgCheckoutBusy=false;syncPubgCheckout();
+          document.getElementById("pubgCheckoutStatus").textContent="UC-заказ №"+id+" · статус доступен в личном кабинете.";
+          return;
+        }
+        try{
+          const res=await fetch(API_BASE+"/api/pubg/status/"+encodeURIComponent(id)+"?initData="+encodeURIComponent(tg.initData),{cache:"no-store"});
+          const data=await res.json();if(!res.ok)return;
+          document.getElementById("pubgCheckoutStatus").textContent="UC-заказ №"+id+" · "+data.status;
+          if(["paid","delivered","void"].includes(data.state)){
+            clearInterval(pubgPollTimer);pubgCheckoutBusy=false;pubgAttempt=null;syncPubgCheckout();
+            loadMyPubgOrders();
+          }
+        }catch(e){}
+      };
+      pubgPollTimer=setInterval(poll,4000);poll();
+    }
+    async function loadMyPubgOrders(){
+      const host=document.getElementById("pubgMyOrders");
+      if(!tg?.initData){host.style.display="none";return;}
+      try{
+        const r=await fetch(API_BASE+"/api/pubg/my-orders?initData="+encodeURIComponent(tg.initData),{cache:"no-store"});
+        const d=await r.json();if(!r.ok||!d.orders.length){host.style.display="none";return;}
+        host.style.display="block";host.innerHTML="<h3>🎮 Мои UC-заказы</h3>"+d.orders.map(o=>'<div class="cart-row"><div><b>UC-заказ №'+Number(o.id)+'</b><br>'+Number(o.quantity)+' UC · '+Number(o.amount_xtr)+' ⭐<br>Player ID: '+escapeHtml(o.player_id)+'<br>'+escapeHtml(o.status)+'</div></div>').join("");
+      }catch(e){host.style.display="none";}
+    }
+    async function loadPubgAdminOrders(){
+      const status=document.getElementById("pubgAdminStatus"),host=document.getElementById("pubgAdminOrders");
+      if(!tg?.initData)return;
+      status.textContent="Загружаю UC-заказы…";
+      try{
+        const r=await fetch(API_BASE+"/api/admin/pubg/orders?initData="+encodeURIComponent(tg.initData),{cache:"no-store"});
+        const d=await r.json();if(!r.ok)throw new Error(d.detail||"Не удалось загрузить заказы");
+        status.textContent="Всего: "+d.orders.length+" · к выдаче: "+d.orders.filter(x=>x.state==="paid").length;
+        host.innerHTML=d.orders.map(o=>'<div style="padding:13px;border:1px solid #6e5426;border-radius:13px;background:#151322"><b>UC-заказ №'+Number(o.id)+'</b><br>Покупатель: '+escapeHtml(o.username||o.buyer_id)+' · ID '+escapeHtml(o.buyer_id)+'<br>Player ID: <code>'+escapeHtml(o.player_id)+'</code><br>'+Number(o.quantity)+' UC · '+Number(o.amount_xtr)+' ⭐<br>Статус: '+escapeHtml(o.status)+(o.state==="paid"?'<button type="button" class="secondary" onclick="markPubgDelivered('+Number(o.id)+')">✅ UC выданы</button>':'')+'</div>').join("")||"UC-заказов пока нет.";
+      }catch(e){status.textContent=e.message||"Не удалось загрузить UC-заказы.";}
+    }
+    async function markPubgDelivered(id){
+      if(!confirm("Подтверждаешь, что UC уже зачислены на указанный Player ID?"))return;
+      try{
+        const r=await fetch(API_BASE+"/api/admin/pubg/delivered",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData,order_id:id})});
+        const d=await r.json();if(!r.ok)throw new Error(d.detail||"Не удалось отметить выдачу");
+        loadPubgAdminOrders();
+      }catch(e){alert(e.message||"Ошибка.");}
+    }
     async function loadServicePricing(){
       if(servicePricingLoading) return servicePricingLoading;
       servicePricingLoading = (async()=>{
@@ -914,9 +1018,11 @@ function syncPubgBonusContact() {
               const input=document.createElement("input");input.type="radio";input.name="pubg-uc-package";input.value=(isBonus?"bonus:":"")+String(p.quantity);
               const quantity=p.quantity.toLocaleString("ru-RU"),price=p.price_rub.toLocaleString("ru-RU");
               const max=Number.isInteger(p.possible_max_uc)&&p.possible_max_uc>p.quantity?p.possible_max_uc.toLocaleString("ru-RU"):null;
-              input.dataset.pubgUc=String(p.quantity);input.dataset.priceRub=String(p.price_rub);input.dataset.label=(isBonus?"Акция: ":"")+quantity+" UC — "+price+" ₽"+(isBonus&&max?" · возможно до "+max+" UC":"");
+              const xtr=!isBonus&&Number.isInteger(p.price_xtr)&&p.price_xtr>0?p.price_xtr.toLocaleString("ru-RU"):null;
+              input.dataset.pubgUc=String(p.quantity);input.dataset.priceRub=String(p.price_rub);input.dataset.label=(isBonus?"Акция: ":"")+quantity+" UC — "+(xtr?xtr+" ⭐ (≈ "+price+" ₽)":price+" ₽")+(isBonus&&max?" · возможно до "+max+" UC":"");
               const span=document.createElement("span");span.append(document.createTextNode(quantity+" UC "));
-              const strong=document.createElement("b");strong.textContent=price+" ₽";span.append(strong);
+              const strong=document.createElement("b");strong.textContent=xtr?"⭐ "+xtr:price+" ₽";span.append(strong);
+              if(xtr){const extra=document.createElement("small");extra.textContent="≈ "+price+" ₽";span.append(extra);}
               if(isBonus&&max){const extra=document.createElement("small");extra.textContent="Возможно до "+max+" UC";span.append(extra);}
               label.append(input,span);target.append(label);
               if(input.value===selected){input.checked=true;document.getElementById("pubgUcSelected").textContent=input.dataset.label;}
@@ -928,6 +1034,7 @@ function syncPubgBonusContact() {
           renderPacks(grid,data.pubg_uc,false);
           syncPubgBonusContact();
           servicePricing=data;
+          syncPubgCheckout();
           const amount=document.getElementById("steamAmountInput"),s=data.steam;
           amount.min=s.min_rub;amount.max=s.max_rub;amount.disabled=false;
           if(!amount.value || Number(amount.value)<s.min_rub || Number(amount.value)>s.max_rub)amount.value=s.min_rub;
@@ -942,6 +1049,7 @@ function syncPubgBonusContact() {
           document.getElementById("pubgUcSelected").textContent="Пакет не выбран";
           const grid=document.getElementById("pubgPriceGrid");grid.replaceChildren();
           const msg=document.createElement("p");msg.className="pubg-note";msg.textContent="Цены временно недоступны. Открой раздел заново.";grid.append(msg);
+          syncPubgCheckout();
           document.getElementById("steamAmountInput").disabled=true;
           document.getElementById("steamCreateOrderButton").disabled=true;
           document.getElementById("steamTotalPreview").textContent="Цены временно недоступны. Открой раздел заново.";
@@ -1100,9 +1208,9 @@ function syncPubgBonusContact() {
       document.getElementById("profilePanel").style.display=tab==="profile"?"block":"none";
       document.getElementById("adminPanel").style.display=tab==="admin"?"block":"none";
       document.getElementById("analyticsPanel").style.display=tab==="analytics"?"block":"none";
-      if(tab==="profile"){renderProfile();loadMyVpnOrders();}
+      if(tab==="profile"){renderProfile();loadMyVpnOrders();loadMyPubgOrders();}
       if(tab==="cart") renderCart();
-      if(tab==="admin"){loadAdminDashboard();loadStarsAdminOrders();loadPremiumAdminOrders();loadSteamAdminOrders();}
+      if(tab==="admin"){loadAdminDashboard();loadStarsAdminOrders();loadPremiumAdminOrders();loadSteamAdminOrders();loadPubgAdminOrders();}
       if(tab==="analytics") loadAnalytics();
       if(tab==="services"||tab==="steam") loadServicePricing();
       window.scrollTo({top:0,behavior:"smooth"});
