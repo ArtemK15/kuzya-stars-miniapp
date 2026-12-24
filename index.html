@@ -763,9 +763,9 @@ function syncPubgBonusContact() {
     <input id="paymentTbankCard" inputmode="numeric" maxlength="23" placeholder="Номер карты Т-Банка" style="width:100%;padding:12px;background:#0b0b18;color:#fff;border:1px solid #6e5426;margin-bottom:8px">
     <label for="paymentSberCard" style="display:block;margin:10px 0 6px">Номер карты Сбера</label>
     <input id="paymentSberCard" inputmode="numeric" maxlength="23" placeholder="Номер карты Сбера" style="width:100%;padding:12px;background:#0b0b18;color:#fff;border:1px solid #6e5426;margin-bottom:8px">
-    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentTbankEnabled" type="checkbox" checked style="width:auto"> Включить карту Т-Банка</label>
-    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentSberEnabled" type="checkbox" checked style="width:auto"> Включить карту Сбера</label>
-    <button onclick="savePaymentMethods()">💾 Сохранить способы оплаты</button>
+    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentTbankEnabled" type="checkbox" style="width:auto"> Включить карту Т-Банка</label>
+    <label style="display:flex;align-items:center;gap:8px;margin:10px 0;color:#ddd6ff"><input id="paymentSberEnabled" type="checkbox" style="width:auto"> Включить карту Сбера</label>
+    <button id="savePaymentMethodsButton" onclick="savePaymentMethods()" disabled>💾 Сохранить способы оплаты</button>
     <button class="secondary" onclick="loadPaymentMethods(true)">🔄 Загрузить текущие настройки</button>
     <div id="paymentMethodsAdminStatus" class="section-subtitle" style="margin-top:10px"></div>
     <h3>📨 Посты в Telegram-боте</h3>
@@ -850,7 +850,7 @@ function syncPubgBonusContact() {
     <button class="secondary" onclick="cancelGiftSelection()">❌ Отменить выбор</button>
     <button class="secondary" onclick="backToGifts()">⬅️ К подаркам</button>
   </section>
-  <section class="payment" id="payment" aria-live="polite"><h2>Выбери способ оплаты</h2><div style="padding:12px;margin:12px 0;border:1px solid #6e5426;border-radius:12px;background:#151322"><label for="starsRecipient" style="display:block;margin-bottom:7px;color:#f7d47a;font-size:13px;font-weight:600">Username получателя в Telegram</label><input id="starsRecipient" type="text" maxlength="33" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username" style="box-sizing:border-box;width:100%;padding:13px 14px;border-radius:12px;background:#0b0b18;color:#fff;border:1px solid #55456f;font-size:16px;outline:none" oninput="if(currentOrder)currentOrder.recipient=this.value.trim()"><div id="starsRecipientStatus" style="margin-top:6px;font-size:12px;color:#ff9a9a"></div></div><div style="padding:12px;margin:12px 0;border:1px solid #6e5426;border-radius:12px;background:#151322"><label for="promoCodeInput" style="display:block;margin-bottom:6px;color:#f7d47a">🏷️ Промокод</label><div style="display:flex;gap:8px"><input id="promoCodeInput" maxlength="32" placeholder="Введи промокод" style="flex:1;min-width:0;padding:10px;border-radius:8px;background:#0b0b18;color:#fff;border:1px solid #6e5426"><button type="button" onclick="applyPromoCode()" style="width:auto;white-space:nowrap">Применить</button></div><div id="promoCodeStatus" class="section-subtitle" style="margin-top:6px"></div></div><div class="payment-methods"><button type="button" id="cardMethodButton" class="payment-method active" onclick="selectPaymentMethod('card')">💳 Карта Т-Банка</button><button type="button" id="sberMethodButton" class="payment-method" onclick="selectPaymentMethod('sber')">💚 Карта Сбера</button></div><div id="cardPaymentDetails"><h2 id="cardPaymentTitle">💳 Перевод на карту Т-Банка</h2><div class="orderline" id="cardOrderNumber"></div><div class="orderline" id="cardOrderAmount"></div><div class="card-number-box"><span id="cardBankLabel">Номер карты Т-Банка</span><strong id="bankCardNumber">4377 7237 8706 3571</strong></div><button type="button" onclick="copyBankCardNumber()">📋 Скопировать номер карты</button><p style="color:#b9b7cf;font-size:13px;text-align:left">Переведи точную сумму заказа на указанную карту. После перевода нажми «Я оплатил» — оплата будет проверена вручную.</p><button onclick="markPaid()">Я оплатил</button><button class="secondary" onclick="closePayment()">Вернуться в каталог</button><p id="cardPaymentStatus" class="orderline">Статус: ожидает подтверждения</p><p style="font-size:12px;color:#aaa">Нажатие кнопки не подтверждает поступление денег.</p></div><div id="sberPaymentDetails" style="display:none"><h2>💚 Перевод на карту Сбера</h2><div class="orderline" id="sberOrderNumber"></div><div class="orderline" id="sberOrderAmount"></div><div class="card-number-box"><span>Номер карты Сбера</span><strong id="sberCardNumber">4817 7602 4879 4533</strong></div><button type="button" onclick="copySberCardNumber()">📋 Скопировать номер карты</button><p style="color:#b9b7cf;font-size:13px;text-align:left">Переведи точную сумму заказа на указанную карту. После перевода нажми «Я оплатил» — оплата будет проверена вручную.</p><button onclick="markPaid()">Я оплатил</button><button class="secondary" onclick="closePayment()">Вернуться в каталог</button><p id="sberPaymentStatus" class="orderline">Статус: ожидает подтверждения</p><p style="font-size:12px;color:#aaa">Нажатие кнопки не подтверждает поступление денег.</p></div></section>
+  <section class="payment" id="payment" aria-live="polite"><h2>Выбери способ оплаты</h2><div style="padding:12px;margin:12px 0;border:1px solid #6e5426;border-radius:12px;background:#151322"><label for="starsRecipient" style="display:block;margin-bottom:7px;color:#f7d47a;font-size:13px;font-weight:600">Username получателя в Telegram</label><input id="starsRecipient" type="text" maxlength="33" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="@username" style="box-sizing:border-box;width:100%;padding:13px 14px;border-radius:12px;background:#0b0b18;color:#fff;border:1px solid #55456f;font-size:16px;outline:none" oninput="if(currentOrder)currentOrder.recipient=this.value.trim()"><div id="starsRecipientStatus" style="margin-top:6px;font-size:12px;color:#ff9a9a"></div></div><div style="padding:12px;margin:12px 0;border:1px solid #6e5426;border-radius:12px;background:#151322"><label for="promoCodeInput" style="display:block;margin-bottom:6px;color:#f7d47a">🏷️ Промокод</label><div style="display:flex;gap:8px"><input id="promoCodeInput" maxlength="32" placeholder="Введи промокод" style="flex:1;min-width:0;padding:10px;border-radius:8px;background:#0b0b18;color:#fff;border:1px solid #6e5426"><button type="button" onclick="applyPromoCode()" style="width:auto;white-space:nowrap">Применить</button></div><div id="promoCodeStatus" class="section-subtitle" style="margin-top:6px"></div></div><div class="payment-methods"><button type="button" id="cardMethodButton" style="display:none" class="payment-method active" onclick="selectPaymentMethod('card')">💳 Карта Т-Банка</button><button type="button" id="sberMethodButton" style="display:none" class="payment-method" onclick="selectPaymentMethod('sber')">💚 Карта Сбера</button></div><p id="paymentMethodsNotice" class="section-subtitle"></p><button id="paymentCloseFallback" class="secondary" onclick="closePayment()">Вернуться в каталог</button><div id="cardPaymentDetails" style="display:none"><h2 id="cardPaymentTitle">💳 Перевод на карту Т-Банка</h2><div class="orderline" id="cardOrderNumber"></div><div class="orderline" id="cardOrderAmount"></div><div class="card-number-box"><span id="cardBankLabel">Номер карты Т-Банка</span><strong id="bankCardNumber"></strong></div><button type="button" onclick="copyBankCardNumber()">📋 Скопировать номер карты</button><p style="color:#b9b7cf;font-size:13px;text-align:left">Переведи точную сумму заказа на указанную карту. После перевода нажми «Я оплатил» — оплата будет проверена вручную.</p><button onclick="markPaid()">Я оплатил</button><button class="secondary" onclick="closePayment()">Вернуться в каталог</button><p id="cardPaymentStatus" class="orderline">Статус: ожидает подтверждения</p><p style="font-size:12px;color:#aaa">Нажатие кнопки не подтверждает поступление денег.</p></div><div id="sberPaymentDetails" style="display:none"><h2>💚 Перевод на карту Сбера</h2><div class="orderline" id="sberOrderNumber"></div><div class="orderline" id="sberOrderAmount"></div><div class="card-number-box"><span>Номер карты Сбера</span><strong id="sberCardNumber"></strong></div><button type="button" onclick="copySberCardNumber()">📋 Скопировать номер карты</button><p style="color:#b9b7cf;font-size:13px;text-align:left">Переведи точную сумму заказа на указанную карту. После перевода нажми «Я оплатил» — оплата будет проверена вручную.</p><button onclick="markPaid()">Я оплатил</button><button class="secondary" onclick="closePayment()">Вернуться в каталог</button><p id="sberPaymentStatus" class="orderline">Статус: ожидает подтверждения</p><p style="font-size:12px;color:#aaa">Нажатие кнопки не подтверждает поступление денег.</p></div></section>
   </div>
   <section class="contacts-section" id="contactsSection" aria-labelledby="contactsTitle">
     <div class="contacts-heading">
@@ -1881,6 +1881,7 @@ function syncPubgBonusContact() {
       document.getElementById("sberOrderAmount").textContent = "К оплате: " + price + " ₽ за " + quantity + " Stars";
       selectPaymentMethod(paymentMethodsConfig.tbank_enabled?"card":paymentMethodsConfig.sber_enabled?"sber":"none");
       document.getElementById("payment").style.display = "block";
+      loadPaymentMethods(false);
       document.getElementById("payment").scrollIntoView({behavior:"smooth", block:"start"});
     }
     let catalogPricing = {premium:[],gifts:[],premium_discount_percent:0,gifts_discount_percent:0};
@@ -2022,36 +2023,58 @@ function syncPubgBonusContact() {
       } catch(e) {status.textContent=e.message||"Ошибка сохранения.";}
     }
 
-    let paymentMethodsConfig = {
-      tbank_card: "4377723787063571",
-      sber_card: "4817760248794533", phone_number: "", phone_enabled: false,
-      tbank_enabled: true, sber_enabled: true
-    };
+    const emptyPaymentMethods = () => ({tbank_card:"",sber_card:"",tbank_enabled:false,sber_enabled:false});
+    let paymentMethodsConfig = emptyPaymentMethods(), paymentLoadId=0, adminPaymentLoaded=false;
     function formatCardNumber(value) {
       return String(value || "").replace(/\D/g, "").replace(/(.{4})/g, "$1 ").trim();
     }
+    function renderPaymentMethods(data=emptyPaymentMethods()) {
+      paymentMethodsConfig={...emptyPaymentMethods(),...data};
+      for (const [bank,numberId,buttonId] of [["tbank","bankCardNumber","cardMethodButton"],["sber","sberCardNumber","sberMethodButton"]]) {
+        const enabled=!!paymentMethodsConfig[bank+"_enabled"] && !!paymentMethodsConfig[bank+"_card"];
+        paymentMethodsConfig[bank+"_enabled"]=enabled;
+        if(!enabled)paymentMethodsConfig[bank+"_card"]="";
+        document.getElementById(numberId).textContent=formatCardNumber(paymentMethodsConfig[bank+"_card"]);
+        document.getElementById(buttonId).style.display=enabled?"":"none";
+      }
+      const any=paymentMethodsConfig.tbank_enabled||paymentMethodsConfig.sber_enabled;
+      document.getElementById("paymentCloseFallback").style.display=any?"none":"";
+      selectPaymentMethod(paymentMethodsConfig.tbank_enabled?"card":paymentMethodsConfig.sber_enabled?"sber":"none");
+    }
     async function loadPaymentMethods(fillAdmin = false) {
+      const status=document.getElementById(fillAdmin?"paymentMethodsAdminStatus":"paymentMethodsNotice");
+      const id=fillAdmin?null:++paymentLoadId;
+      if(fillAdmin) {
+        adminPaymentLoaded=false;
+        document.getElementById("savePaymentMethodsButton").disabled=true;
+      } else {
+        renderPaymentMethods();
+        if(!currentOrder)return;
+      }
+      status.textContent="Загружаю способы оплаты…";
       try {
-        const response = await fetch(API_BASE + "/api/payment-methods");
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.detail || "Не удалось загрузить способы оплаты");
-        paymentMethodsConfig = {...paymentMethodsConfig, ...data};
-        document.getElementById("bankCardNumber").textContent = formatCardNumber(paymentMethodsConfig.tbank_card);
-        document.getElementById("sberCardNumber").textContent = formatCardNumber(paymentMethodsConfig.sber_card);
-        document.getElementById("cardMethodButton").style.display = paymentMethodsConfig.tbank_enabled ? "" : "none";
-        document.getElementById("sberMethodButton").style.display = paymentMethodsConfig.sber_enabled ? "" : "none";
-        if (fillAdmin) {
-          document.getElementById("paymentTbankCard").value = formatCardNumber(paymentMethodsConfig.tbank_card);
-          document.getElementById("paymentSberCard").value = formatCardNumber(paymentMethodsConfig.sber_card);
-          document.getElementById("paymentTbankEnabled").checked = !!paymentMethodsConfig.tbank_enabled;
-          document.getElementById("paymentSberEnabled").checked = !!paymentMethodsConfig.sber_enabled;
+        if(!tg?.initData)throw new Error("Открой Mini App внутри Telegram.");
+        const path=fillAdmin?"/api/admin/payment-methods/read":"/api/payment-methods/details";
+        const response=await fetch(API_BASE+path,{method:"POST",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+        const data=await response.json();
+        if(!response.ok)throw new Error(data.detail||"Не удалось загрузить способы оплаты");
+        if(fillAdmin) {
+          document.getElementById("paymentTbankCard").value=formatCardNumber(data.tbank_card);
+          document.getElementById("paymentSberCard").value=formatCardNumber(data.sber_card);
+          document.getElementById("paymentTbankEnabled").checked=!!data.tbank_enabled;
+          document.getElementById("paymentSberEnabled").checked=!!data.sber_enabled;
+          adminPaymentLoaded=true;document.getElementById("savePaymentMethodsButton").disabled=false;
+          status.textContent="";
+        } else if(id===paymentLoadId && currentOrder) {
+          renderPaymentMethods(data);
+          status.textContent=(paymentMethodsConfig.tbank_enabled||paymentMethodsConfig.sber_enabled)?"":"Оплата сейчас недоступна.";
         }
-        selectPaymentMethod(paymentMethodsConfig.tbank_enabled?"card":paymentMethodsConfig.sber_enabled?"sber":"none");
-      } catch (e) {
-        if (fillAdmin) document.getElementById("paymentMethodsAdminStatus").textContent = e.message || "Не удалось загрузить настройки.";
+      } catch(e) {
+        if(fillAdmin||id===paymentLoadId)status.textContent=e.message||"Не удалось загрузить настройки.";
       }
     }
     async function savePaymentMethods() {
+      if(!adminPaymentLoaded)return;
       const status = document.getElementById("paymentMethodsAdminStatus");
       if (!tg?.initData) { status.textContent = "Открой Mini App внутри Telegram под аккаунтом администратора."; return; }
       status.textContent = "Сохраняю настройки…";
@@ -2068,7 +2091,8 @@ function syncPubgBonusContact() {
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Не удалось сохранить настройки");
-        await loadPaymentMethods(false);
+        await loadPaymentMethods(true);
+        if(currentOrder)await loadPaymentMethods(false);
         status.textContent = "✅ Настройки сохранены. Покупатели увидят обновлённые данные после обновления Mini App.";
       } catch (e) { status.textContent = e.message || "Ошибка сохранения настроек."; }
     }
@@ -2225,12 +2249,12 @@ function syncPubgBonusContact() {
       }
     }
     function closePayment() {
+      currentOrder=null; ++paymentLoadId; renderPaymentMethods();
       document.getElementById("payment").style.display = "none";
       document.querySelector(".header").scrollIntoView({behavior:"smooth"});
     }
     checkAdminAccess();
     loadPublicAnnouncement();
-    loadPaymentMethods(false);
     loadShopProducts(false);
     loadCatalogPricing(false);
     loadServicePricing();
