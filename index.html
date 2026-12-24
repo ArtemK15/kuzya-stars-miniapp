@@ -48,7 +48,11 @@
     .contact-name { display:block; font-size:13px; font-weight:700; line-height:1.35; }
     .contact-handle { display:block; margin-top:3px; color:#a9a3bf; font-size:10px; line-height:1.35; overflow-wrap:anywhere; }
     .contact-arrow { color:#f4cc67; font-size:20px; flex:0 0 auto; }
-    .contact-link.channel-link { grid-column:1/-1; }
+    .contact-link.vpn-link { border-color:#37634c; background:linear-gradient(145deg,#193626,#18251f); }
+    .contact-link.vpn-link:hover { border-color:#7bc98b; background:linear-gradient(145deg,#254c35,#192b23); }
+    .contact-link.vpn-link .contact-icon { background:linear-gradient(140deg,#2c6548,#3c8059); color:#e2ffe8; }
+    .contact-link.vpn-link .contact-name,.contact-link.vpn-link .contact-arrow { color:#b8f5c5; }
+    .contact-link.vpn-link .contact-handle { color:#b0d1b7; }
     .contact-link.support-link { grid-column:1/-1; border-color:#8d6b2c; background:linear-gradient(110deg,#35260f,#211b2d); }
     .contact-link.support-link .contact-icon { background:linear-gradient(145deg,#8a6828,#d4a943); color:#17121a; }
     .contacts-note { margin:13px 0 0; color:#77758f; font-size:11px; text-align:center; line-height:1.5; }
@@ -850,9 +854,14 @@ function syncPubgBonusContact() {
         <span class="contact-copy"><span class="contact-name">TikTok</span><span class="contact-handle">@kuzya22rus</span></span>
         <span class="contact-arrow" aria-hidden="true">›</span>
       </a>
-      <a class="contact-link channel-link" href="https://t.me/kuzgram" target="_blank" rel="noopener noreferrer" aria-label="Открыть другие соцсети в Telegram">
+      <a class="contact-link" href="https://t.me/kuzgram" target="_blank" rel="noopener noreferrer" aria-label="Открыть другие соцсети в Telegram">
         <span class="contact-icon" aria-hidden="true">💫</span>
         <span class="contact-copy"><span class="contact-name">Другие соцсети</span><span class="contact-handle">Kuzgram</span></span>
+        <span class="contact-arrow" aria-hidden="true">›</span>
+      </a>
+      <a class="contact-link vpn-link" id="kuzyaVpnContact" href="https://t.me/kuzyavpn_app" target="_blank" rel="noopener noreferrer" aria-label="Открыть KUZYA VPN в Telegram">
+        <span class="contact-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v5c0 5-3.1 8.3-8 10-4.9-1.7-8-5-8-10V6l8-3Z"/><path d="m8.7 12.1 2.2 2.2 4.5-4.5"/></svg></span>
+        <span class="contact-copy"><span class="contact-name">KUZYA VPN</span><span class="contact-handle">Открыть VPN-бота</span></span>
         <span class="contact-arrow" aria-hidden="true">›</span>
       </a>
       <a class="contact-link support-link" href="https://t.me/KuzyaShopUC_bot" target="_blank" rel="noopener noreferrer" aria-label="Открыть отдельную ссылку поддержки">
@@ -861,7 +870,7 @@ function syncPubgBonusContact() {
         <span class="contact-arrow" aria-hidden="true">›</span>
       </a>
     </div>
-    <p class="contacts-note">Переход по кнопке откроет выбранную соцсеть или поддержку.</p>
+    <p class="contacts-note">Переход по кнопке откроет выбранную соцсеть, VPN-бота или поддержку.</p>
   </section>
   <div class="footer">KUZYA STARS SHOP · Telegram Mini App</div>
   <script>
@@ -870,6 +879,11 @@ function syncPubgBonusContact() {
       tg.ready();
       tg.expand();
     }
+    document.getElementById("kuzyaVpnContact")?.addEventListener("click",event=>{
+      if(typeof tg?.openTelegramLink==="function"){
+        try{tg.openTelegramLink(event.currentTarget.href);event.preventDefault();}catch(e){/* Standard link remains available. */}
+      }
+    });
     window.addEventListener("load",()=>{renderCart();renderProfile();});
     const API_BASE = "https://kuzya-stars-render-test.onrender.com";
     const ANALYTICS_API_BASE = API_BASE;
