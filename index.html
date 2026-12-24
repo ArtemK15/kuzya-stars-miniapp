@@ -516,6 +516,14 @@
 #pubgUcCatalog .pubg-pack b{color:#f9d588;white-space:nowrap}
 #pubgUcCatalog .pubg-pack input:checked+span{background:#3a2f1e;border-color:#ffc967}
 #pubgUcCatalog .pubg-pack input:focus-visible+span{outline:2px solid #fff3cc;outline-offset:2px}
+#pubgUcCatalog .pubg-bonus{margin:0 0 1rem;padding:.85rem;border-radius:14px;border:1px solid #d5a74a;background:linear-gradient(145deg,#392c17 0%,#252131 100%);box-shadow:0 4px 20px #d5a74a14}
+#pubgUcCatalog .pubg-bonus-heading{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;font-size:1.04rem;font-weight:850;color:#ffe29e;margin:0}
+#pubgUcCatalog .pubg-bonus-badge{display:inline-block;border-radius:999px;background:#f4c769;color:#2a1b0c;font-size:.67rem;padding:.25rem .55rem;letter-spacing:.04em}
+#pubgUcCatalog .pubg-bonus .pubg-grid{grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr))}
+#pubgUcCatalog .pubg-bonus .pubg-pack span{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:77px;padding:.65rem;background:#27232b;border-color:#745b31;gap:.18rem}
+#pubgUcCatalog .pubg-bonus .pubg-pack input:checked+span{background:#46341d;border-color:#ffc967}
+#pubgUcCatalog .pubg-bonus .pubg-pack small{color:#d8d0bc;font-size:.71rem;line-height:1.3}
+#pubgUcCatalog .pubg-bonus .pubg-pack b{font-size:1rem}
 #pubgUcCatalog .pubg-summary{margin-top:.85rem;padding:.7rem .75rem;border-radius:10px;background:#23232d}
 #pubgUcCatalog output{color:#f9d588;font-weight:700;font-size:.92rem}
 #pubgUcCatalog .pubg-summary p{margin:.25rem 0 0;color:#c4bec9;font-size:.8rem;line-height:1.4}
@@ -526,6 +534,11 @@
           <div><span class="pubg-kicker">Пополнение по Player ID</span><h3>PUBG Mobile</h3></div>
         </header>
         <div class="pubg-body">
+          <fieldset class="pubg-bonus" id="pubgBonusSection" hidden>
+            <legend class="pubg-bonus-heading">🎁 Бонусная акция <span class="pubg-bonus-badge">БОНУС UC</span></legend>
+            <p class="pubg-note">Есть шанс получить больше UC. Дополнительное количество не гарантируется.</p>
+            <div class="pubg-grid" id="pubgBonusGrid"></div>
+          </fieldset>
           <fieldset>
             <legend>Выбери пакет UC</legend>
             <p class="pubg-note">Пакеты по возрастанию. Цены указаны в рублях.</p>
@@ -857,21 +870,29 @@
           if(!resp.ok) throw new Error("Цены временно недоступны.");
           const data=await resp.json();
           if(!Array.isArray(data.pubg_uc)||!data.steam) throw new Error("Цены временно недоступны.");
-          const grid=document.getElementById("pubgPriceGrid");
-          if(grid){
-            const selected=grid.querySelector("input:checked")?.value;
-            grid.replaceChildren();
-            document.getElementById("pubgUcSelected").textContent="Пакет не выбран";
-            for(const p of data.pubg_uc){
+          const grid=document.getElementById("pubgPriceGrid"), bonusGrid=document.getElementById("pubgBonusGrid"), bonusSection=document.getElementById("pubgBonusSection");
+          const selected=document.querySelector('#pubgUcCatalog input[name="pubg-uc-package"]:checked')?.value;
+          document.getElementById("pubgUcSelected").textContent="Пакет не выбран";
+          const renderPacks=(target,packs,isBonus)=>{
+            if(!target)return;
+            target.replaceChildren();
+            for(const p of packs){
               const label=document.createElement("label");label.className="pubg-pack";
-              const input=document.createElement("input");input.type="radio";input.name="pubg-uc-package";input.value=String(p.quantity);
+              const input=document.createElement("input");input.type="radio";input.name="pubg-uc-package";input.value=(isBonus?"bonus:":"")+String(p.quantity);
               const quantity=p.quantity.toLocaleString("ru-RU"),price=p.price_rub.toLocaleString("ru-RU");
-              input.dataset.pubgUc=String(p.quantity);input.dataset.priceRub=String(p.price_rub);input.dataset.label=quantity+" UC — "+price+" ₽";
+              const max=Number.isInteger(p.possible_max_uc)&&p.possible_max_uc>p.quantity?p.possible_max_uc.toLocaleString("ru-RU"):null;
+              input.dataset.pubgUc=String(p.quantity);input.dataset.priceRub=String(p.price_rub);input.dataset.label=(isBonus?"Акция: ":"")+quantity+" UC — "+price+" ₽"+(isBonus&&max?" · возможно до "+max+" UC":"");
               const span=document.createElement("span");span.append(document.createTextNode(quantity+" UC "));
-              const strong=document.createElement("b");strong.textContent=price+" ₽";span.append(strong);label.append(input,span);grid.append(label);
+              const strong=document.createElement("b");strong.textContent=price+" ₽";span.append(strong);
+              if(isBonus&&max){const extra=document.createElement("small");extra.textContent="Возможно до "+max+" UC";span.append(extra);}
+              label.append(input,span);target.append(label);
               if(input.value===selected){input.checked=true;document.getElementById("pubgUcSelected").textContent=input.dataset.label;}
             }
-          }
+          };
+          const bonusPacks=Array.isArray(data.pubg_bonus_uc)?data.pubg_bonus_uc:[];
+          renderPacks(bonusGrid,bonusPacks,true);
+          bonusSection.hidden=bonusPacks.length===0;
+          renderPacks(grid,data.pubg_uc,false);
           servicePricing=data;
           const amount=document.getElementById("steamAmountInput"),s=data.steam;
           amount.min=s.min_rub;amount.max=s.max_rub;amount.disabled=false;
@@ -881,6 +902,9 @@
           updateSteamTotal();
         } catch(e) {
           servicePricing=null;
+          document.getElementById("pubgBonusSection").hidden=true;
+          document.getElementById("pubgBonusGrid").replaceChildren();
+          document.getElementById("pubgUcSelected").textContent="Пакет не выбран";
           const grid=document.getElementById("pubgPriceGrid");grid.replaceChildren();
           const msg=document.createElement("p");msg.className="pubg-note";msg.textContent="Цены временно недоступны. Открой раздел заново.";grid.append(msg);
           document.getElementById("steamAmountInput").disabled=true;
